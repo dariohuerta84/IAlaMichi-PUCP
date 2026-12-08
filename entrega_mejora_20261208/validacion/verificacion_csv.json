@@ -1,0 +1,13 @@
+{
+  "n_filas": 646800,
+  "n_horas": 264,
+  "sha256_base": "ad60a4ddfc40e0f68923cfd3bd490e8ac5e0e02483cfa566474979615a22abc6",
+  "sha256_nuevo": "d6438f7ff638bdfd68dbc89a12a642d5b1a51a9f18ebf887518f303cf2c6ba5c",
+  "cambio_medio_RH_T_U_V": [
+    0.8542878511595546,
+    0.0,
+    0.07055074844155845,
+    0.05181338351113173
+  ],
+  "modo": "rh_uv"
+}

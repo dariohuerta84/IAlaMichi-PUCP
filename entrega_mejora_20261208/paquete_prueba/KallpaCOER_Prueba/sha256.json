@@ -1,0 +1,14 @@
+{
+  "pesos/junio/cnn96_control.pt": "ff1af6b4bead9668fda395aa92f507244ceef05a240b470f3cb4468c237def1f",
+  "pesos/corte_alternativo/cnn96_control.pt": "984ee5242e7a92ee746d1a13fbd55b971bffdb13e8097d912aad7ff56e02b33f",
+  "pesos/junio/cnn128_control.pt": "0375a0f74e63dc84766fd996f189d3daf294f1a21841d19a3c6ddba3ed27845f",
+  "pesos/corte_alternativo/cnn128_control.pt": "5ac9dfeef1e2e9dfed296caea6bb78fae9dbb5641ef75b37052eb76f067ba1c0",
+  "pesos/junio/unet_residual.pt": "873544ab6f93f4a50354a39b9d3998593b951a833f1a739d7487da1e36ff8dc2",
+  "pesos/corte_alternativo/unet_residual.pt": "b39f4df99f331e00d54316de5c62c01ea67dbedb33dba607b31fee419fd3c285",
+  "pesos/junio/contexto_residual.pt": "71a49c3fbbae3c225e40b9051f15cb8c8474a74dfd2daa3f3430ce56c1b84252",
+  "pesos/corte_alternativo/contexto_residual.pt": "66231fceb8f94ae4f9525b12223c981f7b6298549d86c9f55dd1d1c9c045d21d",
+  "pesos/junio/contexto_rmse.pt": "171a5cf1937cbf7ffae6137cc2408daeae8a30d16f6a2ea1c675ccc4fa750013",
+  "pesos/corte_alternativo/contexto_rmse.pt": "156cbdc3e34eba2af3232d2d281c703181ccd740a81e1e6f88df5e47a48d9b79",
+  "pesos/junio/contexto_profundo.pt": "f8668aee504214bdf88a2c55e3adde2030821abb9e069a34ce3862910fe524dd",
+  "pesos/corte_alternativo/contexto_profundo.pt": "a93bb91c173d5faea3b26d3bbc376d8b34143ab981e54f751120c3222c0ea995"
+}

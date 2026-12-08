@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KallpaCOER — La cordillera a 3 km · Downscaling Climático 3D en Áncash</title>
+  <meta
+    name="description"
+    content="KallpaCOER 3D: downscaling climático neuronal a 3 km sobre la Cordillera Blanca para alertas duales de incendios forestales y heladas en Áncash."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300;1,6..72,400;1,6..72,500&display=swap"
+    rel="stylesheet"
+  />
+  <script type="importmap">{"imports":{"three":"/static/vendor/three.module.js","lenis":"/static/vendor/lenis.mjs"}}</script>
+  <link rel="stylesheet" href="/static/vendor/lenis.css" />
+  <link rel="stylesheet" href="/static/landing.css?v=20261208c" />
+</head>
+<body>
+  <!-- Preloader mínimo obsidiana -->
+  <div id="preloader" class="preloader" role="status" aria-live="polite">
+    <div class="preloader-wordmark">KALLPACOER</div>
+    <div class="preloader-track" aria-hidden="true">
+      <div class="preloader-fill"></div>
+    </div>
+    <div id="preloader-caption" class="preloader-caption">Cordillera Blanca · 3 km</div>
+  </div>
+
+  <!-- Barra superior 2px de progreso de scroll -->
+  <div class="scroll-progress" aria-hidden="true">
+    <div id="scroll-progress-bar" class="scroll-progress-bar"></div>
+  </div>
+
+  <!-- Escenario WebGL fijo + scrim lateral sutil + capa de etiquetas 3D -->
+  <div class="stage-viewport" aria-hidden="true">
+    <canvas id="stage-canvas"></canvas>
+  </div>
+  <div class="stage-scrim" aria-hidden="true"></div>
+  <div id="label-layer" class="label-layer" aria-hidden="true"></div>
+
+  <!-- Aviso de respaldo en caso de error de red/WebGL -->
+  <div id="status-banner" class="status-banner" role="alert" hidden></div>
+
+  <!-- Cabecera superior mínima -->
+  <header id="top-hud" class="top-hud">
+    <a id="hud-brand-link" href="#cap-1" class="hud-brand" aria-label="Volver al inicio de KallpaCOER">
+      <span class="hud-brand-word">KALLPACOER</span>
+      <span class="hud-brand-sub">3 km</span>
+    </a>
+
+    <nav class="hud-controls" aria-label="Controles de exploración 3D">
+      <button id="btn-freeflight" class="hud-btn" type="button" aria-pressed="false">
+        <span>Vuelo libre</span>
+        <kbd class="hud-kbd">E</kbd>
+      </button>
+      <button id="btn-audio" class="hud-btn" type="button" aria-pressed="false" title="Sonido ambiental andino (M)">
+        <span class="audio-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>Audio</span>
+        <kbd class="hud-kbd">M</kbd>
+      </button>
+      <button id="btn-cinema-hud" class="hud-btn" type="button">
+        <span aria-hidden="true">▶</span>
+        <span>Recorrido</span>
+      </button>
+      <a href="/app" class="hud-btn hud-btn--cta">
+        <span>Centro 3D</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </nav>
+  </header>
+
+  <!-- Capítulo 1 — Hero Editorial (0% · Nombre del proyecto) -->
+  <section id="hero-overlay" class="hero-overlay" aria-label="Presentación de KallpaCOER">
+    <div class="hero-content">
+      <p class="hero-eyebrow">CORDILLERA BLANCA · ÁNCASH · 3 KM</p>
+      <h1 class="hero-title">KALLPACOER</h1>
+      <p class="hero-subtitle">la cordillera a 3 km</p>
+
+      <div class="hero-actions">
+        <button id="btn-cinema-hero" class="btn-primary" type="button">
+          <span aria-hidden="true">▶</span>
+          <span>Recorrido</span>
+        </button>
+        <a href="/app" class="btn-secondary">
+          <span>Centro de Mando 3D</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <button id="btn-hero-downscroll" class="hero-downscroll-cue" type="button" aria-label="Deslizar hacia el primer capítulo">
+        <span class="hero-downscroll-track" aria-hidden="true">
+          <span class="hero-downscroll-pulse"></span>
+        </span>
+        <span class="hero-downscroll-label">o desliza</span>
+      </button>
+    </div>
+
+    <div class="hero-attribution">Equipo IAlaMichi · Hackathon IA PUCP 2026</div>
+  </section>
+
+  <!-- Panel Narrativo Izquierdo Colapsable (Capítulos 2 a 8) -->
+  <aside id="story-panel" class="story-panel" aria-label="Relato técnico de KallpaCOER">
+    <div class="story-panel-head">
+      <div class="story-panel-meta">
+        <span id="story-index" class="story-index">02 / 08</span>
+        <span class="story-index-sep" aria-hidden="true"></span>
+        <span id="story-section-label" class="story-section-label">PROBLEMÁTICA · 27 KM</span>
+      </div>
+      <button
+        id="btn-panel-collapse"
+        class="panel-collapse-btn"
+        type="button"
+        aria-label="Ocultar panel narrativo para ver la cordillera completa"
+        title="Ocultar panel"
+      >
+        ×
+      </button>
+    </div>
+
+    <div class="story-panel-body">
+      <!-- Capítulo 2 — Problemática principal -->
+      <article class="story-chapter" data-chapter="1" aria-hidden="true">
+        <h2 class="chapter-headline">Un pronóstico ciego al relieve</h2>
+        <p class="chapter-copy">
+          Entre valle y nevado el clima cambia +30 °C. El modelo global GFS (27 km) aplana
+          quebradas y cumbres en bloques borrosos.
+        </p>
+
+        <div class="kpi-row">
+          <div class="kpi-cell">
+            <span class="kpi-value">27 km</span>
+            <span class="kpi-label">celda GFS global</span>
+          </div>
+          <div class="kpi-cell">
+            <span id="kpi-delta-t" class="kpi-value kpi-value--gold">±14.7 °C</span>
+            <span class="kpi-label">brecha térmica real</span>
+          </div>
+        </div>
+
+        <dl class="spec-table">
+          <div class="spec-row"><dt>GRILLA GFS → 3 KM</dt><dd>17×13 (221) → 70×35 (2,450)</dd></div>
+          <div class="spec-row"><dt>RELIEVE SRTM</dt><dd>115 m – 5,782 m · −4.14 °C/km</dd></div>
+        </dl>
+
+        <figure class="chapter-diagram" aria-label="1 celda GFS de 27 km frente a 81 celdas locales de 3 km">
+          <svg viewBox="0 0 340 74" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="10" y="6" width="62" height="62" stroke="rgba(255,255,255,0.3)" stroke-width="1" fill="rgba(255,255,255,0.03)" />
+            <text x="41" y="40" text-anchor="middle" fill="#828A96" font-family="JetBrains Mono, monospace" font-size="8.5" letter-spacing="1">1 CELDA</text>
+            <line x1="90" y1="37" x2="144" y2="37" stroke="#D9BA82" stroke-width="1" />
+            <polyline points="139,32 145,37 139,42" stroke="#D9BA82" stroke-width="1" fill="none" />
+            <text x="117" y="29" text-anchor="middle" fill="#D9BA82" font-family="JetBrains Mono, monospace" font-size="8" letter-spacing="1.2">9×9</text>
+            <g transform="translate(162, 6)">
+              <rect x="0" y="0" width="62" height="62" stroke="#D9BA82" stroke-width="1" fill="rgba(217,186,130,0.04)" />
+              <path d="M7 0V62 M14 0V62 M21 0V62 M28 0V62 M35 0V62 M42 0V62 M49 0V62 M56 0V62" stroke="rgba(255,255,255,0.14)" stroke-width="0.7" />
+              <path d="M0 7H62 M0 14H62 M0 21H62 M0 28H62 M0 35H62 M0 42H62 M0 49H62 M0 56H62" stroke="rgba(255,255,255,0.14)" stroke-width="0.7" />
+              <polyline class="svg-draw-path" pathLength="100" points="4,52 18,36 28,20 39,13 49,29 58,45" stroke="#F4F2EC" stroke-width="1.25" fill="none" />
+              <rect x="35" y="14" width="7" height="7" fill="rgba(92,166,216,0.5)" />
+              <rect x="14" y="35" width="7" height="7" fill="rgba(196,66,38,0.55)" />
+            </g>
+            <text x="240" y="32" fill="#F4F2EC" font-family="JetBrains Mono, monospace" font-size="11" font-weight="500">81 celdas</text>
+            <text x="240" y="46" fill="#828A96" font-family="JetBrains Mono, monospace" font-size="8.5" letter-spacing="0.8">3 KM · RELIEVE</text>
+          </svg>
+        </figure>
+
+        <div class="chapter-footer">
+          <button class="btn-chapter-next" type="button" data-next-chapter="2">
+            <span>↓ Siguiente</span>
+            <span class="btn-chapter-next-hint">Impacto dual</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- Capítulo 3 — Cómo afecta (Impacto Dual 24 h) -->
+      <article class="story-chapter" data-chapter="2" aria-hidden="true">
+        <h2 class="chapter-headline">Dos crisis cada 24 horas</h2>
+        <p class="chapter-copy">
+          En tardes secas GFS omite 100% de vientos fuertes y 99.4% de focos de incendio;
+          en madrugadas dispara falsas alarmas en valles.
+        </p>
+
+        <div class="kpi-row">
+          <div class="kpi-cell">
+            <span id="kpi-fire-omission" class="kpi-value kpi-value--fire">99.4%</span>
+            <span class="kpi-label">incendios omitidos GFS</span>
+          </div>
+          <div class="kpi-cell">
+            <span id="kpi-false-alarms" class="kpi-value kpi-value--frost">5,685</span>
+            <span class="kpi-label">falsas alarmas helada</span>
+          </div>
+        </div>
+
+        <figure class="chapter-diagram" aria-label="Ciclo diario de 24 horas entre helada nocturna e incendio vespertino">
+          <svg viewBox="0 0 340 78" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="8" y1="40" x2="332" y2="40" stroke="rgba(255,255,255,0.14)" stroke-width="1" />
+            <line x1="88" y1="10" x2="88" y2="66" stroke="rgba(92,166,216,0.28)" stroke-dasharray="2 3" />
+            <line x1="252" y1="10" x2="252" y2="66" stroke="rgba(196,66,38,0.32)" stroke-dasharray="2 3" />
+            <path class="svg-draw-path" pathLength="100" d="M8 40 C 36 40, 54 66, 88 66 C 122 66, 146 40, 170 40" stroke="#5CA6D8" stroke-width="1.6" fill="none" />
+            <rect x="85" y="63" width="6" height="6" fill="#5CA6D8" />
+            <path class="svg-draw-path" pathLength="100" d="M170 40 C 196 40, 218 12, 252 12 C 286 12, 306 40, 332 40" stroke="#C44226" stroke-width="1.6" fill="none" />
+            <rect x="249" y="9" width="6" height="6" fill="#C44226" />
+            <text x="88" y="22" text-anchor="middle" fill="#5CA6D8" font-family="JetBrains Mono, monospace" font-size="8.5" letter-spacing="1">04:00 · HELADA</text>
+            <text x="252" y="62" text-anchor="middle" fill="#C44226" font-family="JetBrains Mono, monospace" font-size="8.5" letter-spacing="1">15:00 · INCENDIO</text>
+          </svg>
+        </figure>
+
+        <dl class="spec-table">
+          <div class="spec-row"><dt>VIENTO ≥ 8 M/S</dt><dd>100% omitido por GFS 27 km</dd></div>
+          <div class="spec-row"><dt>CHACAS / CHAVÍN</dt><dd>181 h falsas (T mín real +2.2 °C)</dd></div>
+        </dl>
+
+        <div class="chapter-footer">
+          <button class="btn-chapter-next" type="button" data-next-chapter="3">
+            <span>↓ Siguiente</span>
+            <span class="btn-chapter-next-hint">Arquitectura IA</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- Capítulo 4 — Solución: Arquitectura IA FiLM + Switch en vivo + Equipo IAlaMichi -->
+      <article class="story-chapter" data-chapter="3" aria-hidden="true">
+        <h2 class="chapter-headline">Downscaling 3 km en milisegundos</h2>
+        <p class="chapter-copy">
+          <code>AndesResUNetFiLM</code> fusiona GFS 27 km con relieve SRTM y modulación horaria
+          para reconstruir <code>RH, T, U, V</code> quebrada por quebrada.
+        </p>
+
+        <div class="kpi-row">
+          <div class="kpi-cell">
+            <span class="kpi-value kpi-value--gold">3 km</span>
+            <span class="kpi-label">resolución física local</span>
+          </div>
+          <div class="kpi-cell">
+            <span id="kpi-infer-time" class="kpi-value">&lt; 0.2 s</span>
+            <span class="kpi-label">inferencia 24 h vs horas WRF</span>
+          </div>
+        </div>
+
+        <div class="res-switch" role="group" aria-label="Comparar resolución en el modelo 3D">
+          <button id="btn-res-gfs" class="res-switch-btn" type="button" aria-pressed="false">
+            Ver GFS 27 km
+          </button>
+          <button id="btn-res-model" class="res-switch-btn is-active" type="button" aria-pressed="true">
+            Ver Modelo 3 km
+          </button>
+        </div>
+
+        <dl class="spec-table">
+          <div class="spec-row"><dt>ARQUITECTURA</dt><dd>ResUNet + FiLM UTC + GFS-Gate</dd></div>
+          <div class="spec-row"><dt>PESOS</dt><dd id="spec-weights">655k params · 4.15 MB</dd></div>
+        </dl>
+
+        <!-- Créditos del Equipo IAlaMichi -->
+        <div class="team-credits">
+          <h3 class="team-credits-heading">EQUIPO IALAMICHI</h3>
+          <ul id="team-grid" class="team-grid">
+            <li class="team-member">Matias Dario Huerta Cruz · líder</li>
+            <li class="team-member">Verennise Mary Quispitongo León</li>
+            <li class="team-member">Paola Andrea Centeno Bazan</li>
+            <li class="team-member">César Alejandro Aarón Apcho Meneses</li>
+          </ul>
+        </div>
+
+        <div class="chapter-footer">
+          <button class="btn-chapter-next" type="button" data-next-chapter="4">
+            <span>↓ Siguiente</span>
+            <span class="btn-chapter-next-hint">Física 3 km</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- Capítulo 5 — Física Acoplada 3 km (IFIA & IHA) -->
+      <article class="story-chapter" data-chapter="4" aria-hidden="true">
+        <h2 class="chapter-headline">Física acoplada en cada quebrada</h2>
+        <p class="chapter-copy">
+          Las 4 variables predichas alimentan ecuaciones de propagación ladera arriba y
+          clasificación de helada negra frente a escarcha.
+        </p>
+
+        <dl class="spec-table">
+          <div class="spec-row"><dt>IFIA (INCENDIO)</dt><dd>VPD(T,RH) + (U,V)·∇DEM + fuel</dd></div>
+          <div class="spec-row"><dt>IHA (HELADA)</dt><dd>T 2m + Td Magnus + Wind Chill</dd></div>
+          <div class="spec-row"><dt>MÁSCARA GLACIAR</dt><dd>Combustible ≤ 4,850 m snm</dd></div>
+          <div class="spec-row"><dt>FLUJO EN ESCENA</dt><dd>540 estelas (U, V) + curvas 500 m</dd></div>
+        </dl>
+
+        <figure class="chapter-diagram" aria-label="Acoplamiento de variables físicas RH, T, U, V y DEM">
+          <svg viewBox="0 0 340 58" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="8" width="84" height="42" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
+            <text x="46" y="26" text-anchor="middle" fill="#F4F2EC" font-family="JetBrains Mono, monospace" font-size="8.5">RH · T · U · V</text>
+            <text x="46" y="39" text-anchor="middle" fill="#828A96" font-family="JetBrains Mono, monospace" font-size="7.5">+ ∇DEM 3 km</text>
+            <line class="svg-draw-path" pathLength="100" x1="88" y1="29" x2="132" y2="17" stroke="#C44226" stroke-width="1.2" />
+            <line class="svg-draw-path" pathLength="100" x1="88" y1="29" x2="132" y2="41" stroke="#5CA6D8" stroke-width="1.2" />
+            <rect x="134" y="4" width="202" height="22" stroke="rgba(196,66,38,0.55)" stroke-width="1" fill="rgba(196,66,38,0.08)" />
+            <text x="235" y="18" text-anchor="middle" fill="#F4F2EC" font-family="JetBrains Mono, monospace" font-size="8">IFIA · Propagación Rothermel +1/+3/+6h</text>
+            <rect x="134" y="32" width="202" height="22" stroke="rgba(92,166,216,0.55)" stroke-width="1" fill="rgba(92,166,216,0.08)" />
+            <text x="235" y="46" text-anchor="middle" fill="#F4F2EC" font-family="JetBrains Mono, monospace" font-size="8">IHA · Helada negra (T−Td) vs blanca</text>
+          </svg>
+        </figure>
+
+        <div class="chapter-footer">
+          <button class="btn-chapter-next" type="button" data-next-chapter="5">
+            <span>↓ Siguiente</span>
+            <span class="btn-chapter-next-hint">Validación 00 UTC</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- Capítulo 6 — Rigor Científico: Validación & Hallazgo 00:00 UTC -->
+      <article class="story-chapter" data-chapter="5" aria-hidden="true">
+        <h2 class="chapter-headline">Hallazgo WRF 00:00 UTC</h2>
+        <p class="chapter-copy">
+          Detectamos que a las 00:00 UTC (19:00 PET) WRF se reinicializa desde GFS con
+          gradiente espacial 8.4× menor, y lo modelamos con un gate explícito.
+        </p>
+
+        <div class="kpi-row">
+          <div class="kpi-cell">
+            <span class="kpi-value kpi-value--frost">0.968</span>
+            <span class="kpi-label">r(U) en spin-up 00 UTC</span>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-value kpi-value--gold">8.4×</span>
+            <span class="kpi-label">caída de gradiente espacial</span>
+          </div>
+        </div>
+
+        <dl class="spec-table">
+          <div class="spec-row"><dt>VALIDACIÓN TEMPORAL</dt><dd>Bloque contiguo Jun 16–30 (0 fuga)</dd></div>
+          <div class="spec-row"><dt>GATE HORARIO</dt><dd>FiLM UTC + compuerta residual 00Z</dd></div>
+          <div class="spec-row"><dt>REFERENCIA</dt><dd>AIRE-ANDINO (Carhuancho et al., 2025)</dd></div>
+        </dl>
+
+        <div class="chapter-footer">
+          <button class="btn-chapter-next" type="button" data-next-chapter="6">
+            <span>↓ Siguiente</span>
+            <span class="btn-chapter-next-hint">Despacho COER</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- Capítulo 7 — Cómo aplicarla (Despacho COER + Simulador + Quechua) -->
+      <article class="story-chapter" data-chapter="6" aria-hidden="true">
+        <h2 class="chapter-headline">De dato global a despacho COER</h2>
+
+        <ol class="step-list">
+          <li class="step-item">
+            <span class="step-lead"><span class="step-lead-num">01</span> · Ingesta viva:</span>
+            Open-Meteo GFS automático con caché local sin API keys.
+          </li>
+          <li class="step-item">
+            <span class="step-lead"><span class="step-lead-num">02</span> · Simulador +1/+3/+6h:</span>
+            Un clic en el relieve 3D propaga el frente de fuego y estima ETA.
+          </li>
+          <li class="step-item">
+            <span class="step-lead"><span class="step-lead-num">03</span> · Alerta inclusiva:</span>
+            Boletín COER, GeoJSON/CSV y audio Español + Quechua Ancashino.
+          </li>
+        </ol>
+
+        <div class="kpi-row">
+          <div class="kpi-cell">
+            <span class="kpi-value">18</span>
+            <span class="kpi-label">distritos y quebradas PNH</span>
+          </div>
+          <div class="kpi-cell">
+            <span id="kpi-bases-count" class="kpi-value kpi-value--gold">9</span>
+            <span class="kpi-label">bases COER / SERNANP</span>
+          </div>
+        </div>
+
+        <div class="chapter-footer">
+          <button class="btn-chapter-next" type="button" data-next-chapter="7">
+            <span>↓ Siguiente</span>
+            <span class="btn-chapter-next-hint">Beneficios</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- Capítulo 8 — Beneficios + Cierre -->
+      <article class="story-chapter" data-chapter="7" aria-hidden="true">
+        <h2 class="chapter-headline">Prevención precisa para Áncash</h2>
+        <p class="chapter-copy">
+          Brigadas desplegadas a tiempo, fin de la fatiga por falsas alarmas y un motor
+          ligero, offline y escalable a toda la sierra peruana.
+        </p>
+
+        <div class="kpi-row">
+          <div class="kpi-cell">
+            <span id="kpi-wind-visible" class="kpi-value kpi-value--gold">100%</span>
+            <span class="kpi-label">vientos ≥8 m/s visibles</span>
+          </div>
+          <div class="kpi-cell">
+            <span id="kpi-weights-mb" class="kpi-value">4.15 MB</span>
+            <span class="kpi-label">pesos modelo.pt</span>
+          </div>
+        </div>
+
+        <div class="chapter-cta-stack">
+          <a href="/app" class="btn-primary">
+            <span>Abrir Centro de Mando 3D</span>
+            <span aria-hidden="true">→</span>
+          </a>
+          <button id="btn-repeat-tour" class="btn-ghost-repeat" type="button">
+            Repetir recorrido ↑
+          </button>
+        </div>
+      </article>
+    </div>
+  </aside>
+
+  <!-- Botón discreto (i) para restaurar el panel -->
+  <button
+    id="btn-panel-restore"
+    class="panel-restore-btn"
+    type="button"
+    aria-label="Restaurar panel narrativo"
+  >
+    <span class="panel-restore-glyph" aria-hidden="true">i</span>
+    <span>Relato</span>
+  </button>
+
+  <!-- Riel silencioso derecho de 8 capítulos -->
+  <nav id="chapter-rail" class="chapter-rail" aria-label="Navegación por capítulos">
+    <button class="rail-tick is-active" type="button" data-chapter="0" aria-label="Capítulo 1: KallpaCOER" aria-current="step">
+      <span class="rail-tooltip">01 · KallpaCOER</span>
+      <span class="rail-line" aria-hidden="true"></span>
+    </button>
+    <button class="rail-tick" type="button" data-chapter="1" aria-label="Capítulo 2: Problemática 27 km">
+      <span class="rail-tooltip">02 · Problemática</span>
+      <span class="rail-line" aria-hidden="true"></span>
+    </button>
+    <button class="rail-tick" type="button" data-chapter="2" aria-label="Capítulo 3: Impacto Dual">
+      <span class="rail-tooltip">03 · Impacto Dual</span>
+      <span class="rail-line" aria-hidden="true"></span>
+    </button>
+    <button class="rail-tick" type="button" data-chapter="3" aria-label="Capítulo 4: Arquitectura IA">
+      <span class="rail-tooltip">04 · Arquitectura IA</span>
+      <span class="rail-line" aria-hidden="true"></span>
+    </button>
+    <button class="rail-tick" type="button" data-chapter="4" aria-label="Capítulo 5: Física 3 km">
+      <span class="rail-tooltip">05 · Física 3 km</span>
+      <span class="rail-line" aria-hidden="true"></span>
+    </button>
+    <button class="rail-tick" type="button" data-chapter="5" aria-label="Capítulo 6: Validación 00 UTC">
+      <span class="rail-tooltip">06 · Hallazgo 00 UTC</span>
+      <span class="rail-line" aria-hidden="true"></span>
+    </button>
+    <button class="rail-tick" type="button" data-chapter="6" aria-label="Capítulo 7: Despacho COER">
+      <span class="rail-tooltip">07 · Despacho COER</span>
+      <span class="rail-line" aria-hidden="true"></span>
+    </button>
+    <button class="rail-tick" type="button" data-chapter="7" aria-label="Capítulo 8: Beneficios">
+      <span class="rail-tooltip">08 · Beneficios</span>
+      <span class="rail-line" aria-hidden="true"></span>
+    </button>
+  </nav>
+
+  <!-- Barra de telemetría alpina inferior derecha -->
+  <aside id="telemetry-bar" class="telemetry-bar" aria-label="Telemetría alpina en tiempo real">
+    <div class="telem-col">
+      <span class="telem-label">ALTITUD</span>
+      <span id="telem-alt" class="telem-val">5,420 m</span>
+    </div>
+    <div class="telem-col">
+      <span class="telem-label">RESOLUCIÓN</span>
+      <span id="telem-res" class="telem-val telem-val--gold">3 km · DEM</span>
+    </div>
+    <div class="telem-col">
+      <span class="telem-label">T MÍN/MÁX</span>
+      <span id="telem-temp" class="telem-val">-5.4° / 21.8°C</span>
+    </div>
+    <div class="telem-col">
+      <span class="telem-label">VIENTO MÁX</span>
+      <span id="telem-wind" class="telem-val">11.4 m/s</span>
+    </div>
+    <div class="telem-col">
+      <span class="telem-label">CAPÍTULO</span>
+      <span id="telem-chapter" class="telem-val telem-val--gold">01 / 08</span>
+    </div>
+  </aside>
+
+  <!-- Aviso inferior izquierdo en modo Vuelo Libre [E] -->
+  <div id="freeflight-hint" class="freeflight-hint" role="status" aria-live="polite">
+    <span>Arrastra: orbitar · Rueda: zoom · WASD: volar · ESC: salir</span>
+    <button id="btn-freeflight-exit" class="freeflight-exit-btn" type="button">Salir</button>
+  </div>
+
+  <!-- Barras cinematográficas de modo Recorrido -->
+  <div class="cinema-bar cinema-bar--top" aria-hidden="true">
+    <span class="cinema-title-stamp"><strong>KALLPACOER</strong> · RECORRIDO TÉCNICO 3 KM</span>
+    <span id="cinema-chapter-label" class="cinema-title-stamp">01 / 08 · EXPEDICIÓN 3 KM</span>
+  </div>
+
+  <div class="cinema-bar cinema-bar--bottom" role="region" aria-label="Controles del recorrido guiado">
+    <div class="cinema-controls">
+      <button id="btn-cinema-toggle" class="cinema-btn" type="button">Pausa</button>
+      <input
+        id="cinema-seek"
+        class="cinema-seek"
+        type="range"
+        min="0"
+        max="1000"
+        value="0"
+        aria-label="Línea de tiempo del recorrido"
+      />
+      <span id="cinema-time" class="cinema-time">00:00 / 00:42</span>
+      <button id="btn-cinema-audio" class="cinema-btn" type="button" aria-pressed="false">Audio: ON</button>
+      <button id="btn-cinema-exit" class="cinema-btn cinema-btn--exit" type="button">Salir [ESC]</button>
+    </div>
+  </div>
+
+  <!-- Pista de scroll vertical (840vh para 8 paradas fluidas) -->
+  <main class="scroll-track" aria-hidden="true">
+    <div id="cap-1" class="chapter-anchor" style="top: 0%;"></div>
+    <div id="cap-2" class="chapter-anchor" style="top: 17%;"></div>
+    <div id="cap-3" class="chapter-anchor" style="top: 30%;"></div>
+    <div id="cap-4" class="chapter-anchor" style="top: 43%;"></div>
+    <div id="cap-5" class="chapter-anchor" style="top: 56%;"></div>
+    <div id="cap-6" class="chapter-anchor" style="top: 70%;"></div>
+    <div id="cap-7" class="chapter-anchor" style="top: 82%;"></div>
+    <div id="cap-8" class="chapter-anchor" style="top: 95%;"></div>
+  </main>
+
+  <script type="module" src="/static/landing.js?v=20261208c"></script>
+</body>
+</html>

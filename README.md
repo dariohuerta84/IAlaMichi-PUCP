@@ -1,139 +1,64 @@
-# Hackathon IA PUCP 2026 · Repositorio base
+[![KallpaCOER 3D · La Cordillera Blanca a 3 km · Equipo IAlaMichi](docs/media/cordillera.jpg)](docs/media/del-gfs-al-relieve.mp4)
 
-**DSC PUCP × Grupo de Inteligencia Artificial PUCP (IA-PUCP)**
+# KallpaCOER 3D | Centro de mando climático de Áncash
 
-Convierte el pronóstico global del clima (GFS, ~27 km) en mapas de alta resolución (3 km) de humedad, temperatura y viento para la Cordillera Blanca, y llévalo a un producto que le sirva a alguien real.
+Una celda del pronóstico global puede abarcar un valle y varias cumbres. KallpaCOER combina el pronóstico GFS de aproximadamente **27 km** con el relieve de la Cordillera Blanca para estimar temperatura, humedad y viento a **3 km**. En el visor puedes recorrer la montaña, alternar entre pronósticos y explorar dónde aparecen condiciones de incendio por la tarde o de helada en la madrugada.
 
-> **Lleva tu modelo más allá de la métrica.**
+[Ver el caso histórico](#recorre-el-caso-del-24-y-25-de-junio-de-2024) · [Ejecutar en local](#ejecutar-en-local) · [Equipo IAlaMichi](#equipo-ialamichi)
 
-Este repositorio es la **plantilla de tu equipo**: tiene la estructura, el starter del modelo y un ejemplo de producto que ya corre. Las reglas completas están en las **bases** y el detalle de cómo participar, en la **Guía del participante**. Si hay una contradicción, prevalecen las bases.
+## El visor en movimiento
 
-## 0. Crea el repositorio de tu equipo
+[![Grabación de la aplicación local. El recorrido atraviesa la cordillera, compara los campos de viento y muestra la simulación de Yungay.](docs/media/recorrido.gif)](docs/media/panel-y-simulador.mp4)
 
-1. Arriba a la derecha, haz clic en **Use this template → Create a new repository**.
-2. Créalo en la cuenta de un integrante, **público**, con el nombre que quieran.
-3. Agrega a los demás integrantes como colaboradores (*Settings → Collaborators*).
-4. Clónalo y trabaja ahí. La URL de ese repositorio es tu entregable B.
+| [Ver el recorrido 3D · 23 s](docs/media/del-gfs-al-relieve.mp4) | [Ver el simulador · 15 s](docs/media/panel-y-simulador.mp4) |
+| --- | --- |
+| Entra al recorrido guiado, gira el relieve y sigue la capa de viento al cambiar de **3 km** a **GFS 27 km** y a **Brecha Δ**. | Salta entre los picos de helada e incendio del episodio histórico y ejecuta **Simular +6h** para Yungay. |
 
-## Estructura
+> **Qué muestra la simulación.** Para Yungay, el 24 de junio de 2024 a las 16:00 (hora peruana), el panel proyectó **3.374 ha** con el campo de 3 km y **165 ha** con GFS. Ambas cifras son superficies hipotéticas de propagación a seis horas.
 
-```text
-├── README.md               ← esta guía (reemplázala por la de tu producto al final)
-├── REPORTE_PRODUCTO.md     ← reporte que completa tu equipo
-├── requirements.txt
-├── data/                   ← aquí bajas la data de Kaggle (no se sube a GitHub)
-├── train/
-│   └── starter_notebook.ipynb   ← de la data oficial al submission.csv (score ≈ 0.40)
-├── models/                 ← pesos de tu modelo final
-└── app/                    ← tu producto
-    ├── gfs_forecast.py     ← descarga el pronóstico GFS en el formato de tu modelo
-    └── ejemplo_producto.py ← ejemplo de punta a punta: GFS → modelo → alerta de heladas
-```
+## Del pronóstico al mapa
 
-## 1. Baja la data (desde Kaggle)
+1. **Entrada.** El sistema toma cuatro campos del GFS en una malla de 17 × 13 celdas. Son la humedad relativa, la temperatura y las dos componentes horizontales del viento.
+2. **Estimación local.** La red AndesResUNetFiLM combina el pronóstico con el relieve y la hora UTC para estimar los cuatro campos en 70 × 35 celdas. Cada píxel representa una estimación del modelo.
+3. **Interpretación.** El motor físico calcula índices de peligro de incendio y helada. El panel permite alternar entre el modelo, GFS y la diferencia para examinar qué sectores cambian al aumentar la resolución.
 
-La data **no está en este repositorio** (pesa más de lo que GitHub acepta). Bájala desde la pestaña *Data* de la competencia o con la API de Kaggle, desde la raíz del repositorio:
+## Recorre el caso del 24 y 25 de junio de 2024
+
+Abre la **portada** en `/` para explorar la Cordillera Blanca en ocho capítulos. Entra al **centro de mando** en `/app`, selecciona el episodio histórico y compara el riesgo de incendio en la tarde del 24 con el de helada en la madrugada del 25. Puedes consultar 18 sectores del mapa y ubicar nueve bases de referencia.
+
+Para entrar al **simulador 3D**, activa **Simular Fuego** y elige un punto del relieve. El panel proyecta un frente hipotético a 1, 3 y 6 horas usando las condiciones de viento, humedad y terreno. El área proyectada describe el escenario de simulación. El boletín y las exportaciones permiten revisar los resultados fuera del visor.
+
+## Ejecutar en local
+
+Descarga los archivos del reto en `data/`. El visor necesita `static.npz` para el relieve. El episodio histórico puede usar `train.npz` como respaldo y el modo en vivo consulta Open-Meteo. [Guía de datos](data/README.md) · [Competencia en Kaggle](https://www.kaggle.com/competitions/hackathon-ia-pucp-2026)
 
 ```bash
-pip install kaggle
-kaggle competitions download -c hackathon-ia-pucp-2026
-unzip hackathon-ia-pucp-2026.zip -d data/
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python app/run.py
 ```
 
-| Archivo | Contenido |
+Abre [la portada local](http://127.0.0.1:8000/) o [el centro de mando](http://127.0.0.1:8000/app). El copiloto incluye respuestas locales por reglas y admite Gemini mediante la variable opcional `GEMINI_API_KEY`. Para ejecutar las pruebas, usa `python -m pytest -q tests`.
+
+## Modelo y experimentos
+
+| Componente | Dónde encontrarlo |
 |---|---|
-| `train.npz` | `X` (2935, 17, 13, 4) GFS · `Y` (2935, 70, 35, 4) WRF · `times` — 18 feb a 30 jun 2024 |
-| `test.npz` | `X` (792, 17, 13, 4) · `times` — 2 jul a 4 ago 2024 (sin `Y`: eso es lo que predices) |
-| `static.npz` | `dem` (70, 35) en metros y las coordenadas de ambas grillas |
-| `sample_submission.csv` | Formato de envío, lleno con la climatología (score 0) |
+| Modelo que carga el visor y código de inferencia | [Pesos](models/modelo.pt) · [Adaptador](app/model_adapter.py) |
+| Índices de peligro y simulador de propagación | [Motor físico](app/physics_engine.py) |
+| Entrenamiento del modelo del visor | [Script de entrenamiento](train/train_visual_baseline.py) |
+| Experimentos de entrenamiento y validación | [Experimentos v3](train/kallpacoer_v3/) · [Flujo de Colab](train/colab_autoresearch/) |
+| Ensamble R2 con corrección de humedad y viento para la competencia | [Resultados por corte temporal y reproducción](entrega_mejora_20261208/README.md) |
+| Diseño y evaluación del prototipo | [Reporte del producto](REPORTE_PRODUCTO.md) |
 
-**Convenciones**
+## Equipo IAlaMichi
 
-- Variables, en este orden: `RH` (%), `T` (K), `U` (m/s), `V` (m/s).
-- GFS 17×13: **fila 0 = norte**. WRF y DEM 70×35: **fila 0 = sur**. Columna 0 = oeste en ambas.
-- `times` en formato `YYYYMMDDHH` y en **UTC** (hora de Perú = UTC − 5).
-- Valida con un corte temporal (por ejemplo, las últimas 2 semanas de junio). **Nunca** con un split aleatorio.
-
-## 2. Entrena tu modelo (`train/`)
-
-```bash
-python -m venv .venv && source .venv/bin/activate   # en Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-jupyter notebook train/starter_notebook.ipynb
-```
-
-El starter carga la data de `data/`, valida con la métrica oficial, entrena una CNN chica con el relieve, genera `submission.csv` y guarda los pesos en `models/modelo.pt`. También corre en Kaggle (pestaña *Code* de la competencia, con *GPU T4*) o en Google Colab.
-
-Úsalo como punto de partida: tu versión final debe quedar en `train/` como un **notebook reproducible** que, corrido de principio a fin solo con la data oficial, entrene tu modelo y genere el `submission.csv` de tu submission final.
-
-## 3. Construye tu producto (`app/`)
-
-Tu producto usa **el mismo modelo** con el que compites en Kaggle, alimentado con el pronóstico GFS de Open-Meteo. Alrededor puedes agregar lo que quieras: LLMs, traducción, alertas, otras fuentes de datos.
-
-```python
-from gfs_forecast import get_gfs_forecast, make_windows
-
-X, times = get_gfs_forecast(forecast_hours=48, cache_path="gfs_cache.npz")
-# X: (horas, 17, 13, 4) = RH (%), T (K), U, V (m/s) · times en UTC
-Xw, tw = make_windows(X, times)   # (horas, 3, 17, 13, 4) = [t-2, t-1, t]
-# normaliza igual que en tu entrenamiento y pásalo a tu modelo
-
-# Fechas pasadas (opcional, solo para el producto):
-Xp, tp = get_gfs_forecast(start_date="2026-07-01", end_date="2026-07-07")
-```
-
-Prueba el ejemplo de punta a punta (necesita `data/static.npz`):
-
-```bash
-python app/ejemplo_producto.py
-```
-
-Genera `app/salidas/alerta_heladas.png`. Luego reemplaza la función `predecir()` por tu modelo, cargando los pesos de `models/`, y construye tu producto sobre esa base (o reemplázalo por completo).
-
-**Usa caché.** Cada descarga de la grilla completa cuenta como ~221 llamadas al plan gratis de Open-Meteo (5,000 por hora). Guarda el resultado y refréscalo cada 1 a 6 horas; no descargues en cada consulta del usuario.
-
-**Regla de datos:** `gfs_forecast.py` es solo para el producto. Para entrenar y para la submission de Kaggle solo se puede usar la data oficial de la competencia.
-
-## 4. Lo que debe tener tu repositorio al entregar
-
-- [ ] `README.md` reescrito para tu producto: qué hace y para quién, cómo instalarlo y ejecutarlo en pocos pasos, el link al video pitch y los integrantes del equipo.
-- [ ] **Un notebook reproducible de entrenamiento** en `train/` que, corrido de principio a fin solo con la data oficial, entrene tu modelo y genere el `submission.csv` de tu submission final. Fija las semillas, usa rutas relativas y déjalo con las salidas guardadas. Debe poder correr en Kaggle o Colab. Con nombre `submission_notebook.ipynb`
-- [ ] **Los pesos del modelo** en `models/`. Guarda solo los pesos, no el estado del optimizador. Si aun así pasan de 100 MB (el límite de GitHub), súbelos a Google Drive o Hugging Face, con acceso para cualquiera con el link, y pon el link en el README.
-- [ ] El código del producto en `app/`, que carga **esos mismos pesos**.
-- [ ] `requirements.txt` con las versiones de las librerías que usaste.
-- [ ] Ninguna clave de API en el código: usa variables de entorno.
-- [ ] `REPORTE_PRODUCTO.md` completo (ver abajo).
-
-### El reporte del producto
-
-Completa `REPORTE_PRODUCTO.md` respondiendo sus 6 preguntas, de forma breve:
-
-1. ¿Qué modelo o arquitectura usaron?
-2. ¿Para quién es y qué problema le resuelve?
-3. ¿Cuál es la propuesta de valor del producto?
-4. ¿Por qué tu producto es diferente a algo usual?
-5. ¿Cómo usa el producto la salida de tu modelo?
-6. Limitaciones y próximos pasos.
-
-El jurado lo lee durante la preselección: es la forma más rápida de que entienda tu solución antes de ver el video.
-
-## Fechas clave (hora de Lima)
-
-| Hito | Fecha |
+| Integrante | Rol |
 |---|---|
-| Cierre de inscripciones | lun 7 dic, 23:59 |
-| **Cierre de Kaggle y entregables** | **mar 8 dic, 23:59** |
-| Anuncio de finalistas | jue 10 dic |
-| Final presencial | sáb 12 dic, 2:00–5:00 p. m., auditorio de FACI (PUCP) |
+| Matias Dario Huerta Cruz | Líder del equipo |
+| Verennise Mary Quispitongo León | Integrante |
+| Paola Andrea Centeno Bazan | Integrante |
+| César Alejandro Aarón Apcho Meneses | Integrante |
 
-## Referencia
-
-Carhuancho, C., Villanueva, E., Yarlequé, C., Principe, R. E., & Castromonte, M. (2025). *Generating high-resolution climate data in the Andes using artificial intelligence: A lightweight alternative to the WRF model.* Artificial Intelligence in Geosciences, 6, 100143. https://doi.org/10.1016/j.aiig.2025.100143
-
-La data de esta competencia fue reprocesada para el reto: no compares tus resultados con las métricas del paper.
-
-## Contacto
-
-DSC PUCP · dsc.pucp@gmail.com · Daniel Malca, organizador · daniel.malca@pucp.edu.pe
-
-Dudas sobre la data o las reglas: en el grupo de participantes.
+**Referencia de los datos.** Carhuancho et al. (2025), *Generating high-resolution climate data in the Andes using artificial intelligence: A lightweight alternative to the WRF model*. [Artículo](https://doi.org/10.1016/j.aiig.2025.100143)

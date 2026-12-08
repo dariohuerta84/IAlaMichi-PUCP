@@ -6,6 +6,8 @@ data/*
 
 # Caché del GFS y salidas del producto
 gfs_cache.npz
+app/gfs_cache.npz
+app/gfs_hist_cache_*.npz
 salidas/
 
 # Python
@@ -18,3 +20,7 @@ venv/
 # Claves y entorno
 .env
 kaggle.json
+
+# Carpeta local de descarga Kaggle
+hackathon-ia-pucp-2026/
+hackathon-ia-pucp-2026.zip

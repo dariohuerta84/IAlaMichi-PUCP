@@ -1,0 +1,64 @@
+{
+  "scores": {
+    "junio": 0.3795851469039917,
+    "corte_alternativo": 0.39953166246414185
+  },
+  "receta": {
+    "inicial": [
+      {
+        "spec": "cnn96_control",
+        "peso": 0.25,
+        "archivos": {
+          "junio": "pesos/junio/cnn96_control.pt",
+          "corte_alternativo": "pesos/corte_alternativo/cnn96_control.pt"
+        }
+      },
+      {
+        "spec": "cnn128_control",
+        "peso": 0.25,
+        "archivos": {
+          "junio": "pesos/junio/cnn128_control.pt",
+          "corte_alternativo": "pesos/corte_alternativo/cnn128_control.pt"
+        }
+      },
+      {
+        "spec": "unet_residual",
+        "peso": 0.5,
+        "archivos": {
+          "junio": "pesos/junio/unet_residual.pt",
+          "corte_alternativo": "pesos/corte_alternativo/unet_residual.pt"
+        }
+      }
+    ],
+    "pasos": [
+      {
+        "spec": "contexto_residual",
+        "peso": 0.2,
+        "epoca": 25,
+        "archivos": {
+          "junio": "pesos/junio/contexto_residual.pt",
+          "corte_alternativo": "pesos/corte_alternativo/contexto_residual.pt"
+        }
+      },
+      {
+        "spec": "contexto_rmse",
+        "peso": 0.2,
+        "epoca": 31,
+        "archivos": {
+          "junio": "pesos/junio/contexto_rmse.pt",
+          "corte_alternativo": "pesos/corte_alternativo/contexto_rmse.pt"
+        }
+      },
+      {
+        "spec": "contexto_profundo",
+        "peso": 0.2,
+        "epoca": 35,
+        "archivos": {
+          "junio": "pesos/junio/contexto_profundo.pt",
+          "corte_alternativo": "pesos/corte_alternativo/contexto_profundo.pt"
+        }
+      }
+    ]
+  },
+  "regla": "Debe mejorar los dos periodos. Seleccion local de desarrollo, no Kaggle."
+}

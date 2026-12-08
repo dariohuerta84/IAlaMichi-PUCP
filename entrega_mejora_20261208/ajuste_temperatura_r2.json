@@ -1,0 +1,34 @@
+{
+  "offset_K": -0.17931945907177568,
+  "validacion": {
+    "corte_alternativo": {
+      "base": {
+        "fijo": 0.4762310105470915,
+        "fijo_3h": 0.48451312276304337,
+        "local": 0.3758320259501031
+      },
+      "corregido": {
+        "fijo": 0.4779431039745866,
+        "fijo_3h": 0.4863005185408289,
+        "local": 0.3777764895423743
+      },
+      "offset_K": -0.04225445844689194,
+      "n": 240
+    },
+    "junio": {
+      "base": {
+        "fijo": 0.4652761396152907,
+        "fijo_3h": 0.4759255303170077,
+        "local": 0.3795830485697953
+      },
+      "corregido": {
+        "fijo": 0.4682154078963907,
+        "fijo_3h": 0.4797259486264074,
+        "local": 0.3826028995253299
+      },
+      "offset_K": -0.17931945907177568,
+      "n": 336
+    }
+  },
+  "nota": "Temperatura \u00fanicamente; estimado en las 360 horas del corte alternativo con predicciones R2 fuera de entrenamiento."
+}
