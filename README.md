@@ -74,7 +74,7 @@ Una sola celda del pronóstico global **GFS (~27 km)** puede mezclar un valle te
   <img src="docs/assets/downscaling_pipeline_animated.svg" alt="Flujo animado de arquitectura KallpaCOER 3D: GFS 17x13 -> AndesResUNetFiLM + DEM + 00Z Gate -> WRF 3 km -> IFIA, IHA y Despacho COER" width="100%" />
 </p>
 
-1. **Entrada global (`17 × 13`).** Ingesta automática de humedad relativa, temperatura 2 m y viento `(U, V)` 10 m desde Open-Meteo GFS o desde el archivo histórico local sin claves API
+1. **Entrada global (`17 × 13`).** Ingesta automática de humedad relativa, temperatura 2 m y viento `(U, V)` 10 m desde Open-Meteo GFS o desde el archivo histórico local sin claves API.
 2. **Downscaling neuronal (`AndesResUNetFiLM`).** Combina el pronóstico grueso con la elevación SRTM, gradientes de pendiente `∇DEM`, fase horaria UTC (FiLM) y una compuerta residual dedicada al reinicio WRF de las `00:00 UTC`.
 3. **Motor físico y despacho (`70 × 35`).** Calcula peligro de incendio (**IFIA**), helada negra vs. escarcha (**IHA**), frentes de fuego a `+1/+3/+6 h`, asistente local y exportaciones `.TXT`, `.CSV` y `.GEOJSON`.
 
