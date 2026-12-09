@@ -112,20 +112,31 @@ def test_app_dashboard_and_landing_snapshot():
     assert "kallpacoer" in r_root.text.lower()
     assert "Newsreader" in r_root.text
     assert "Archivo" in r_root.text
-    assert "01 / 08" in r_root.text
-    assert 'data-chapter="7"' in r_root.text
+    assert "01 / 12" in r_root.text
+    assert 'data-chapter="11"' in r_root.text
+    for member in (
+        "Matias Dario Huerta Cruz",
+        "Verennise Mary Quispitongo León",
+        "Paola Andrea Centeno Bazan",
+        "César Alejandro Aarón Apcho Meneses",
+    ):
+        assert member in r_root.text
 
     r_app = client.get("/app")
     assert r_app.status_code == 200
     assert "KALLPACOER" in r_app.text
     assert 'href="/"' in r_app.text
+    assert 'data-theme="light"' in r_app.text
+    assert 'id="btn-theme-toggle"' in r_app.text
     assert "/static/app.js" in r_app.text
     assert "/static/vendor/lenis.mjs" in r_app.text
     assert "/static/vendor/lenis.css" in r_app.text
     assert "Archivo" in r_app.text
     assert "Space+Grotesk" in r_app.text
-    assert "Simular Fuego" in r_app.text
-    assert "Quechua" in r_app.text
+    for section_label in ("Sectores", "Simulador", "Contraste", "Asistente"):
+        assert section_label in r_app.text
+    # Opción A aprobada: Quechua retirado de la UI del laboratorio (endpoint backend sigue activo)
+    assert "Quechua" not in r_app.text
 
     r_lenis = client.get("/static/vendor/lenis.mjs")
     assert r_lenis.status_code == 200
@@ -135,7 +146,10 @@ def test_app_dashboard_and_landing_snapshot():
     assert r_styles.status_code == 200
     assert "Archivo Black" in r_styles.text
     assert "Space Grotesk" in r_styles.text
+    assert "#f8f8fa" in r_styles.text
     assert "#060608" in r_styles.text
+    assert 'data-theme="light"' in r_styles.text
+    assert 'data-theme="dark"' in r_styles.text
     assert "--bg-canvas" in r_styles.text
     assert "--accent-gold" in r_styles.text
 

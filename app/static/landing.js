@@ -8,93 +8,133 @@
  */
 
 import Lenis from 'lenis';
-import { CordilleraExpedition3D } from '/static/landing_scene.js?v=20261208c';
-import { AndeanAmbientAudio } from '/static/ambient_audio.js?v=20261208c';
+import { CordilleraExpedition3D } from '/static/landing_scene.js?v=20261209a';
+import { AndeanAmbientAudio } from '/static/ambient_audio.js?v=20261209a';
 
 const CHAPTERS = [
   {
     idx: 0,
-    num: '01 / 08',
+    num: '01 / 12',
     shortLabel: 'KallpaCOER',
-    sectionLabel: 'EXPEDICIÓN 3 KM',
+    sectionLabel: 'ALBA · EXPEDICIÓN 3 KM',
     start: 0.0,
-    end: 0.11,
+    end: 0.08,
     targetP: 0.0,
     defaultRes: '3 km · DEM',
   },
   {
     idx: 1,
-    num: '02 / 08',
-    shortLabel: 'Problemática',
-    sectionLabel: 'PROBLEMÁTICA · 27 KM',
-    start: 0.11,
-    end: 0.23,
-    targetP: 0.17,
-    defaultRes: '27 km · GFS',
+    num: '02 / 12',
+    shortLabel: 'Biomas',
+    sectionLabel: 'BIOMAS · COSTA A NEVADOS',
+    start: 0.08,
+    end: 0.16,
+    targetP: 0.12,
+    defaultRes: '3 km · Biomas',
   },
   {
     idx: 2,
-    num: '03 / 08',
-    shortLabel: 'Impacto Dual',
-    sectionLabel: 'IMPACTO DUAL · 24 H',
-    start: 0.23,
-    end: 0.36,
-    targetP: 0.30,
-    defaultRes: '3 km · Dual',
+    num: '03 / 12',
+    shortLabel: 'GFS 27 km',
+    sectionLabel: 'PROBLEMÁTICA · GFS 27 KM',
+    start: 0.16,
+    end: 0.25,
+    targetP: 0.205,
+    defaultRes: '27 km · GFS',
   },
   {
     idx: 3,
-    num: '04 / 08',
-    shortLabel: 'Arquitectura IA',
-    sectionLabel: 'ARQUITECTURA · IA FiLM',
-    start: 0.36,
-    end: 0.50,
-    targetP: 0.43,
-    defaultRes: '3 km · IA',
+    num: '04 / 12',
+    shortLabel: 'Helada IHA',
+    sectionLabel: 'NOCHE · HELADA REAL IHA',
+    start: 0.25,
+    end: 0.33,
+    targetP: 0.29,
+    defaultRes: '3 km · IHA',
   },
   {
     idx: 4,
-    num: '05 / 08',
-    shortLabel: 'Física 3 km',
-    sectionLabel: 'FÍSICA ACOPLADA · 3 KM',
-    start: 0.50,
-    end: 0.63,
-    targetP: 0.565,
-    defaultRes: '3 km · IFIA/IHA',
+    num: '05 / 12',
+    shortLabel: 'Falsas Alarmas',
+    sectionLabel: 'ALBA FRÍA · FALSAS ALARMAS',
+    start: 0.33,
+    end: 0.42,
+    targetP: 0.375,
+    defaultRes: '3 km · Valles',
   },
   {
     idx: 5,
-    num: '06 / 08',
-    shortLabel: 'Hallazgo 00 UTC',
-    sectionLabel: 'VALIDACIÓN · 00:00 UTC',
-    start: 0.63,
-    end: 0.76,
-    targetP: 0.695,
-    defaultRes: '3 km · 00Z Gate',
+    num: '06 / 12',
+    shortLabel: 'Incendios IFIA',
+    sectionLabel: 'TARDE SECA · INCENDIOS IFIA',
+    start: 0.42,
+    end: 0.50,
+    targetP: 0.46,
+    defaultRes: '3 km · IFIA',
   },
   {
     idx: 6,
-    num: '07 / 08',
-    shortLabel: 'Despacho COER',
-    sectionLabel: 'DESPACHO · COER / SERNANP',
-    start: 0.76,
-    end: 0.88,
-    targetP: 0.82,
-    defaultRes: '3 km · COER',
+    num: '07 / 12',
+    shortLabel: 'Red FiLM',
+    sectionLabel: 'MEDIODÍA · RED FiLM 3 KM',
+    start: 0.50,
+    end: 0.59,
+    targetP: 0.545,
+    defaultRes: '3 km · IA',
   },
   {
     idx: 7,
-    num: '08 / 08',
-    shortLabel: 'Beneficios',
-    sectionLabel: 'IMPACTO · ÁNCASH',
-    start: 0.88,
+    num: '08 / 12',
+    shortLabel: 'Física 3 km',
+    sectionLabel: 'SOL ALTO · FÍSICA Y VIENTO',
+    start: 0.59,
+    end: 0.67,
+    targetP: 0.63,
+    defaultRes: '3 km · Viento',
+  },
+  {
+    idx: 8,
+    num: '09 / 12',
+    shortLabel: '00 UTC',
+    sectionLabel: 'CREPÚSCULO · SPIN-UP 00 UTC',
+    start: 0.67,
+    end: 0.75,
+    targetP: 0.71,
+    defaultRes: '3 km · 00Z Gate',
+  },
+  {
+    idx: 9,
+    num: '10 / 12',
+    shortLabel: 'Simulador +6h',
+    sectionLabel: 'OCASO · SIMULADOR +6 H',
+    start: 0.75,
+    end: 0.84,
+    targetP: 0.795,
+    defaultRes: '3 km · +6 h',
+  },
+  {
+    idx: 10,
+    num: '11 / 12',
+    shortLabel: 'Red COER',
+    sectionLabel: 'HORA AZUL · RED COER',
+    start: 0.84,
+    end: 0.92,
+    targetP: 0.88,
+    defaultRes: '3 km · COER',
+  },
+  {
+    idx: 11,
+    num: '12 / 12',
+    shortLabel: 'Horizonte',
+    sectionLabel: 'AMANECER · HORIZONTE ÁNCASH',
+    start: 0.92,
     end: 1.01,
-    targetP: 0.95,
+    targetP: 0.965,
     defaultRes: '3 km · IA',
   },
 ];
 
-const CINEMA_DURATION_MS = 42000;
+const CINEMA_DURATION_MS = 58000;
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const EDITORIAL_EASE = (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t));
 
@@ -127,11 +167,12 @@ const dom = {
   btnResGfs: document.getElementById('btn-res-gfs'),
   btnResModel: document.getElementById('btn-res-model'),
   btnRepeatTour: document.getElementById('btn-repeat-tour'),
-  teamGrid: document.getElementById('team-grid'),
+  heroTeamList: document.getElementById('hero-team-list'),
 
   railTicks: Array.from(document.querySelectorAll('.rail-tick')),
 
   kpiDeltaT: document.getElementById('kpi-delta-t'),
+  kpiFrostMin: document.getElementById('kpi-frost-min'),
   kpiFireOmission: document.getElementById('kpi-fire-omission'),
   kpiFalseAlarms: document.getElementById('kpi-false-alarms'),
   kpiInferTime: document.getElementById('kpi-infer-time'),
@@ -298,14 +339,21 @@ function hydrateSnapshotUI(snapshot) {
     }
   }
 
-  // Equipo IAlaMichi en Capítulo 4
-  if (dom.teamGrid && Array.isArray(snapshot?.team?.members) && snapshot.team.members.length > 0) {
-    dom.teamGrid.replaceChildren();
-    snapshot.team.members.forEach((memberName) => {
+  // Equipo IAlaMichi en Sección 1 (Hero)
+  if (dom.heroTeamList && Array.isArray(snapshot?.team?.members) && snapshot.team.members.length > 0) {
+    dom.heroTeamList.replaceChildren();
+    snapshot.team.members.forEach((memberName, idx) => {
       const li = document.createElement('li');
-      li.className = 'team-member';
-      li.textContent = String(memberName);
-      dom.teamGrid.appendChild(li);
+      li.className = 'hero-team-member';
+      const strong = document.createElement('strong');
+      strong.textContent = String(memberName);
+      li.appendChild(strong);
+      if (idx === 0) {
+        const role = document.createElement('span');
+        role.textContent = 'Líder';
+        li.appendChild(role);
+      }
+      dom.heroTeamList.appendChild(li);
     });
   }
 
@@ -319,7 +367,12 @@ function hydrateSnapshotUI(snapshot) {
     ? Number(frost.t_min_3km)
     : frostT3?.min;
   const tMax3 = fireT3?.max;
-  if (Number.isFinite(tMin3)) state.metrics.tMin3km = tMin3;
+  if (Number.isFinite(tMin3)) {
+    state.metrics.tMin3km = tMin3;
+    if (dom.kpiFrostMin) {
+      dom.kpiFrostMin.textContent = `${tMin3.toFixed(1)} °C`;
+    }
+  }
   if (Number.isFinite(tMax3)) state.metrics.tMax3km = tMax3;
 
   if (frostTGfs) state.metrics.tMinGfs = frostTGfs.min;
@@ -385,7 +438,7 @@ function updateTelemetryStaticFields() {
   const ch = CHAPTERS[state.chapterIdx] || CHAPTERS[0];
   const isGfsView =
     state.resolutionOverride === 'gfs27' ||
-    (state.resolutionOverride === null && state.chapterIdx === 1);
+    (state.resolutionOverride === null && state.chapterIdx === 2);
 
   if (dom.telemChapter) {
     dom.telemChapter.textContent = ch.num;
@@ -401,7 +454,7 @@ function updateTelemetryStaticFields() {
     } else {
       dom.telemRes.textContent = ch.defaultRes;
       dom.telemRes.className =
-        state.chapterIdx === 1 ? 'telem-val' : 'telem-val telem-val--gold';
+        state.chapterIdx === 2 ? 'telem-val' : 'telem-val telem-val--gold';
     }
   }
 
@@ -410,14 +463,14 @@ function updateTelemetryStaticFields() {
     const tMax = isGfsView ? state.metrics.tMaxGfs : state.metrics.tMax3km;
     dom.telemTemp.textContent = `${tMin.toFixed(1)}° / ${tMax.toFixed(1)}°C`;
     dom.telemTemp.className =
-      state.chapterIdx === 2 ? 'telem-val telem-val--frost' : 'telem-val';
+      state.chapterIdx === 3 || state.chapterIdx === 4 ? 'telem-val telem-val--frost' : 'telem-val';
   }
 
   if (dom.telemWind) {
     const wMax = isGfsView ? state.metrics.windMaxGfs : state.metrics.windMax3km;
     dom.telemWind.textContent = `${wMax.toFixed(1)} m/s`;
     dom.telemWind.className =
-      !isGfsView && (state.chapterIdx === 2 || state.chapterIdx === 3)
+      !isGfsView && (state.chapterIdx === 5 || state.chapterIdx === 7 || state.chapterIdx === 9)
         ? 'telem-val telem-val--fire'
         : 'telem-val';
   }
@@ -433,8 +486,8 @@ function applyChapter(nextIdx) {
   state.renderedChapterIdx = nextIdx;
   const ch = CHAPTERS[nextIdx];
 
-  // Al salir del Capítulo 4 (Solución), limpiamos cualquier override manual para respetar la narrativa
-  if (prevIdx === 3 && nextIdx !== 3 && state.resolutionOverride !== null) {
+  // Al salir del Capítulo 7 (Red FiLM 3 km), limpiamos el override manual para respetar la narrativa
+  if (prevIdx === 6 && nextIdx !== 6 && state.resolutionOverride !== null) {
     setResolutionOverride(null);
   }
 
@@ -484,14 +537,14 @@ function applyScrollProgress(p) {
   const rootStyle = document.documentElement.style;
   rootStyle.setProperty('--scroll-p', clamped.toFixed(5));
 
-  // Hero fade/glide continuo entre 0.00 y 0.105 + indicador vertical 1px (> 3% scroll)
-  const heroP = clamp01(clamped / 0.105);
-  const cueOpacity = clamp01(1 - clamped / 0.03);
+  // Hero fade/glide continuo entre 0.00 y 0.075 + indicador vertical 1px (> 2.5% scroll)
+  const heroP = clamp01(clamped / 0.075);
+  const cueOpacity = clamp01(1 - clamped / 0.025);
   rootStyle.setProperty('--hero-p', heroP.toFixed(4));
   rootStyle.setProperty('--cue-opacity', cueOpacity.toFixed(4));
   dom.heroOverlay?.classList.toggle('is-inert', heroP >= 0.96);
 
-  document.body.classList.toggle('is-past-hero', clamped > 0.075);
+  document.body.classList.toggle('is-past-hero', clamped > 0.055);
 
   const nextIdx = getChapterIndexForProgress(clamped);
   applyChapter(nextIdx);

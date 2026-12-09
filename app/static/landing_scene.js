@@ -24,12 +24,13 @@ const SKIRT_BASE_Y = -1.35;
 const GFS_BLOCK_CELLS = 9;    // 9 × 3 km = 27 km por bloque GFS
 const WIND_COUNT = 540;
 const WIND_SEGMENTS = 4;      // 4 segmentos por estela aerodinámica curva
-const MOTE_COUNT = 200;       // 200 motas alpinas de nieve/escarcha reactivas al scroll
+const MOTE_COUNT = 260;       // 260 motas alpinas de nieve/escarcha reactivas al scroll
 const EMBER_COUNT = 220;      // 220 partículas térmicas emergiendo sobre focos reales IFIA >= 60
 
-// 8 capítulos técnicos: [Hero, Problemática 27km, Impacto Dual, Arquitectura FiLM,
-//                        Física 3km, Validación 00 UTC, Despacho COER, Impacto Áncash]
-const STAGE_BOUNDS = [0.11, 0.23, 0.36, 0.50, 0.63, 0.76, 0.88];
+// 12 capítulos técnicos (11 límites):
+// [01 Alba Hero, 02 Biomas, 03 GFS 27km, 04 Helada IHA, 05 Falsas Alarmas, 06 Incendios IFIA,
+//  07 Red FiLM 3km, 08 Física y Viento, 09 Spin-Up 00 UTC, 10 Simulador +6h, 11 Red COER, 12 Amanecer]
+const STAGE_BOUNDS = [0.08, 0.16, 0.25, 0.33, 0.42, 0.50, 0.59, 0.67, 0.75, 0.84, 0.92];
 
 // ── Utilidades matemáticas puras ───────────────────────────────────────────
 function clamp(v, lo, hi) {
@@ -142,215 +143,286 @@ function ridgedAreteFbm(x, y, octaves = 5) {
   return clamp((sum - 0.34) * 2.15, -1.0, 1.0);
 }
 
-// ── Claves de atmósfera e iluminación a lo largo de p ∈ [0, 1] (8 capítulos) ──
-// Sombras luminosas azul pizarra/cobalto, alpenglow cálido y cielo andino limpio
+// ── Claves de atmósfera e iluminación a lo largo de p ∈ [0, 1] (12 capítulos) ──
+// Ciclo completo extendido: Alba dorada → Mañana azul → Pizarra → Medianoche estrellada
+// → Pre-alba violeta → Tarde seca cobre → Mediodía nítido → Sol alto dorado → Crepúsculo acero
+// → Ocaso carmesí → Hora azul táctica → Amanecer rosado-dorado
 const ATMO_KEYFRAMES = [
   {
-    // Ch 1 · Hero Alpino (Cénit azul andino profundo -> horizonte alpenglow champán)
+    // Ch 01 · Alba Dorada Andina (Hero + Biomas: flora en valles y nieve en cumbres)
     p: 0.00,
-    zenith: new THREE.Color('#061A3B'),
-    midSky: new THREE.Color('#27558A'),
-    horizon: new THREE.Color('#E3CCA2'),
-    ground: new THREE.Color('#395370'),
-    fog: new THREE.Color('#8BA2B8'),
-    fogDensity: 0.0040,
-    sunDir: new THREE.Vector3(0.84, 0.27, -0.34).normalize(),
+    zenith: new THREE.Color('#071D42'),
+    midSky: new THREE.Color('#2B5D96'),
+    horizon: new THREE.Color('#EBD2A4'),
+    ground: new THREE.Color('#3D5B78'),
+    fog: new THREE.Color('#95ACC2'),
+    fogDensity: 0.0033,
+    sunDir: new THREE.Vector3(0.84, 0.26, -0.34).normalize(),
     sunColor: new THREE.Color('#FFE8BE'),
-    sunIntensity: 1.72,
-    skyAmbient: new THREE.Color('#8AB4DE'),
-    groundAmbient: new THREE.Color('#476280'),
-    rimColor: new THREE.Color('#A8CCF0'),
-    rimIntensity: 0.56,
-    mistColor: new THREE.Color('#F2ECE0'),
-    mistOpacity: 0.48,
+    sunIntensity: 1.76,
+    skyAmbient: new THREE.Color('#8FB8E3'),
+    groundAmbient: new THREE.Color('#4B6784'),
+    rimColor: new THREE.Color('#B4D4F5'),
+    rimIntensity: 0.58,
+    mistColor: new THREE.Color('#F5EFE2'),
+    mistOpacity: 0.46,
     starOpacity: 0.0,
-    sunGlow: 0.88,
-    alpenglow: 0.72,
-    cirrusOpacity: 0.32,
+    sunGlow: 0.90,
+    alpenglow: 0.76,
+    cirrusOpacity: 0.34,
   },
   {
-    // Ch 2 · Problemática GFS 27 km (Gris pizarra frío que contrasta los bloques gruesos)
-    p: 0.17,
-    zenith: new THREE.Color('#08172E'),
-    midSky: new THREE.Color('#254469'),
-    horizon: new THREE.Color('#8FA4B8'),
-    ground: new THREE.Color('#2A3E54'),
-    fog: new THREE.Color('#576D84'),
-    fogDensity: 0.0054,
+    // Ch 02 · Mañana Clara Andina (Gradiente Costa → Queñuales → Glaciares)
+    p: 0.12,
+    zenith: new THREE.Color('#082352'),
+    midSky: new THREE.Color('#2B6CB0'),
+    horizon: new THREE.Color('#D5E8F5'),
+    ground: new THREE.Color('#3B627D'),
+    fog: new THREE.Color('#8EB4CE'),
+    fogDensity: 0.0031,
+    sunDir: new THREE.Vector3(0.70, 0.48, -0.22).normalize(),
+    sunColor: new THREE.Color('#FFF6E3'),
+    sunIntensity: 1.82,
+    skyAmbient: new THREE.Color('#95C4EB'),
+    groundAmbient: new THREE.Color('#4D6E6B'),
+    rimColor: new THREE.Color('#C0DFFA'),
+    rimIntensity: 0.54,
+    mistColor: new THREE.Color('#EFF5FA'),
+    mistOpacity: 0.36,
+    starOpacity: 0.0,
+    sunGlow: 0.62,
+    alpenglow: 0.34,
+    cirrusOpacity: 0.30,
+  },
+  {
+    // Ch 03 · Pizarra Fría Sinóptica (Problemática GFS 27 km)
+    p: 0.205,
+    zenith: new THREE.Color('#09182E'),
+    midSky: new THREE.Color('#28466B'),
+    horizon: new THREE.Color('#93A8BC'),
+    ground: new THREE.Color('#2B3F56'),
+    fog: new THREE.Color('#5A7088'),
+    fogDensity: 0.0044,
     sunDir: new THREE.Vector3(-0.34, 0.60, 0.48).normalize(),
-    sunColor: new THREE.Color('#D4E4F5'),
-    sunIntensity: 1.38,
-    skyAmbient: new THREE.Color('#7496BA'),
-    groundAmbient: new THREE.Color('#3B516A'),
-    rimColor: new THREE.Color('#8FB0D4'),
-    rimIntensity: 0.42,
-    mistColor: new THREE.Color('#AEBFD1'),
-    mistOpacity: 0.34,
+    sunColor: new THREE.Color('#D6E6F7'),
+    sunIntensity: 1.40,
+    skyAmbient: new THREE.Color('#789AC0'),
+    groundAmbient: new THREE.Color('#3E546E'),
+    rimColor: new THREE.Color('#93B5D9'),
+    rimIntensity: 0.44,
+    mistColor: new THREE.Color('#B2C4D6'),
+    mistOpacity: 0.30,
     starOpacity: 0.04,
-    sunGlow: 0.28,
-    alpenglow: 0.10,
+    sunGlow: 0.26,
+    alpenglow: 0.08,
     cirrusOpacity: 0.22,
   },
   {
-    // Ch 3a · Impacto Dual — Helada de madrugada (azul glaciar nítido y cristalino)
-    p: 0.275,
-    zenith: new THREE.Color('#051126'),
-    midSky: new THREE.Color('#133461'),
-    horizon: new THREE.Color('#588BC2'),
-    ground: new THREE.Color('#203857'),
-    fog: new THREE.Color('#33567D'),
-    fogDensity: 0.0049,
-    sunDir: new THREE.Vector3(0.38, 0.44, -0.64).normalize(),
+    // Ch 04 · Medianoche Estrellada Glaciar (Helada Nocturna IHA)
+    p: 0.29,
+    zenith: new THREE.Color('#040D20'),
+    midSky: new THREE.Color('#0F2B54'),
+    horizon: new THREE.Color('#4A7DB8'),
+    ground: new THREE.Color('#1A304E'),
+    fog: new THREE.Color('#2A4B72'),
+    fogDensity: 0.0042,
+    sunDir: new THREE.Vector3(0.36, 0.44, -0.66).normalize(),
     sunColor: new THREE.Color('#B5DBFF'),
-    sunIntensity: 1.34,
-    skyAmbient: new THREE.Color('#6493C9'),
-    groundAmbient: new THREE.Color('#324E70'),
-    rimColor: new THREE.Color('#8CC2F5'),
-    rimIntensity: 0.56,
-    mistColor: new THREE.Color('#96BDE3'),
-    mistOpacity: 0.30,
-    starOpacity: 0.38,
-    sunGlow: 0.32,
-    alpenglow: 0.05,
-    cirrusOpacity: 0.16,
+    sunIntensity: 1.32,
+    skyAmbient: new THREE.Color('#5F8FC7'),
+    groundAmbient: new THREE.Color('#2D486A'),
+    rimColor: new THREE.Color('#8AC3F8'),
+    rimIntensity: 0.60,
+    mistColor: new THREE.Color('#8BB7E0'),
+    mistOpacity: 0.26,
+    starOpacity: 0.68,
+    sunGlow: 0.28,
+    alpenglow: 0.04,
+    cirrusOpacity: 0.14,
   },
   {
-    // Ch 3b · Impacto Dual — Incendio vespertino (tarde seca ámbar cálido)
-    p: 0.345,
-    zenith: new THREE.Color('#111829'),
-    midSky: new THREE.Color('#4A3B42'),
-    horizon: new THREE.Color('#DE9862'),
-    ground: new THREE.Color('#3A3138'),
-    fog: new THREE.Color('#7A5C4B'),
-    fogDensity: 0.0052,
-    sunDir: new THREE.Vector3(-0.72, 0.26, 0.44).normalize(),
-    sunColor: new THREE.Color('#FFBA7A'),
-    sunIntensity: 1.62,
-    skyAmbient: new THREE.Color('#997A6D'),
-    groundAmbient: new THREE.Color('#473E49'),
-    rimColor: new THREE.Color('#B5959E'),
-    rimIntensity: 0.42,
-    mistColor: new THREE.Color('#DEC0A0'),
-    mistOpacity: 0.28,
-    starOpacity: 0.02,
-    sunGlow: 0.72,
-    alpenglow: 0.58,
-    cirrusOpacity: 0.28,
-  },
-  {
-    // Ch 4 · Arquitectura IA FiLM 3 km (Claridad alpina de alta precisión)
-    p: 0.43,
-    zenith: new THREE.Color('#071B3B'),
-    midSky: new THREE.Color('#275587'),
-    horizon: new THREE.Color('#C4D4E3'),
-    ground: new THREE.Color('#314B68'),
-    fog: new THREE.Color('#6E8BA8'),
+    // Ch 05 · Pre-Alba Violeta-Azul (Falsas Alarmas descartadas en Chacas / Chavín)
+    p: 0.375,
+    zenith: new THREE.Color('#0D1633'),
+    midSky: new THREE.Color('#343F72'),
+    horizon: new THREE.Color('#C59AB8'),
+    ground: new THREE.Color('#2E3A5E'),
+    fog: new THREE.Color('#666B92'),
     fogDensity: 0.0038,
-    sunDir: new THREE.Vector3(0.56, 0.62, 0.36).normalize(),
-    sunColor: new THREE.Color('#FFF5E6'),
-    sunIntensity: 1.72,
-    skyAmbient: new THREE.Color('#87B0DB'),
-    groundAmbient: new THREE.Color('#425D7A'),
-    rimColor: new THREE.Color('#B0D2F5'),
-    rimIntensity: 0.48,
-    mistColor: new THREE.Color('#D6E3F0'),
+    sunDir: new THREE.Vector3(0.76, 0.22, -0.42).normalize(),
+    sunColor: new THREE.Color('#F2D4E2'),
+    sunIntensity: 1.46,
+    skyAmbient: new THREE.Color('#7F8FC4'),
+    groundAmbient: new THREE.Color('#3E476B'),
+    rimColor: new THREE.Color('#B8B2E6'),
+    rimIntensity: 0.52,
+    mistColor: new THREE.Color('#D4C4DC'),
+    mistOpacity: 0.30,
+    starOpacity: 0.24,
+    sunGlow: 0.48,
+    alpenglow: 0.42,
+    cirrusOpacity: 0.24,
+  },
+  {
+    // Ch 06 · Tarde Seca Cobre-Terracota (Incendios IFIA y Pavesas)
+    p: 0.46,
+    zenith: new THREE.Color('#131A2E'),
+    midSky: new THREE.Color('#543E45'),
+    horizon: new THREE.Color('#E39A60'),
+    ground: new THREE.Color('#42343A'),
+    fog: new THREE.Color('#84604E'),
+    fogDensity: 0.0044,
+    sunDir: new THREE.Vector3(-0.74, 0.26, 0.42).normalize(),
+    sunColor: new THREE.Color('#FFBD7A'),
+    sunIntensity: 1.66,
+    skyAmbient: new THREE.Color('#9F7D6E'),
+    groundAmbient: new THREE.Color('#4D404A'),
+    rimColor: new THREE.Color('#C2989D'),
+    rimIntensity: 0.46,
+    mistColor: new THREE.Color('#E5C3A1'),
+    mistOpacity: 0.26,
+    starOpacity: 0.0,
+    sunGlow: 0.78,
+    alpenglow: 0.64,
+    cirrusOpacity: 0.30,
+  },
+  {
+    // Ch 07 · Mediodía Andino Nítido (Arquitectura IA FiLM 3 km + Switch)
+    p: 0.545,
+    zenith: new THREE.Color('#071D40'),
+    midSky: new THREE.Color('#2A5D94'),
+    horizon: new THREE.Color('#C8DBEB'),
+    ground: new THREE.Color('#34506E'),
+    fog: new THREE.Color('#7494B2'),
+    fogDensity: 0.0032,
+    sunDir: new THREE.Vector3(0.54, 0.64, 0.34).normalize(),
+    sunColor: new THREE.Color('#FFF7EA'),
+    sunIntensity: 1.76,
+    skyAmbient: new THREE.Color('#8CB6E0'),
+    groundAmbient: new THREE.Color('#44607E'),
+    rimColor: new THREE.Color('#B5D7F8'),
+    rimIntensity: 0.50,
+    mistColor: new THREE.Color('#DCE8F4'),
     mistOpacity: 0.18,
     starOpacity: 0.0,
-    sunGlow: 0.46,
-    alpenglow: 0.22,
+    sunGlow: 0.48,
+    alpenglow: 0.20,
     cirrusOpacity: 0.26,
   },
   {
-    // Ch 5 · Física Acoplada 3 km (Vientos + curvas 500 m sobre Llanganuco y Callejón)
-    p: 0.565,
-    zenith: new THREE.Color('#081933'),
-    midSky: new THREE.Color('#234A73'),
-    horizon: new THREE.Color('#D4BA96'),
-    ground: new THREE.Color('#2E445E'),
-    fog: new THREE.Color('#667D94'),
-    fogDensity: 0.0040,
-    sunDir: new THREE.Vector3(0.74, 0.42, 0.28).normalize(),
-    sunColor: new THREE.Color('#FCE6C2'),
-    sunIntensity: 1.66,
-    skyAmbient: new THREE.Color('#80A6CE'),
-    groundAmbient: new THREE.Color('#405872'),
-    rimColor: new THREE.Color('#A6C7E8'),
-    rimIntensity: 0.46,
-    mistColor: new THREE.Color('#E3DCD0'),
+    // Ch 08 · Sol Alto Dorado-Azul (Física Acoplada + 540 Estelas de Viento)
+    p: 0.63,
+    zenith: new THREE.Color('#081C38'),
+    midSky: new THREE.Color('#25507D'),
+    horizon: new THREE.Color('#DEC29B'),
+    ground: new THREE.Color('#324963'),
+    fog: new THREE.Color('#6F879E'),
+    fogDensity: 0.0034,
+    sunDir: new THREE.Vector3(0.76, 0.40, 0.28).normalize(),
+    sunColor: new THREE.Color('#FDE7C2'),
+    sunIntensity: 1.70,
+    skyAmbient: new THREE.Color('#84ABD4'),
+    groundAmbient: new THREE.Color('#445C75'),
+    rimColor: new THREE.Color('#ADCDE8'),
+    rimIntensity: 0.48,
+    mistColor: new THREE.Color('#E8E0D2'),
     mistOpacity: 0.20,
     starOpacity: 0.0,
-    sunGlow: 0.55,
-    alpenglow: 0.42,
+    sunGlow: 0.58,
+    alpenglow: 0.46,
     cirrusOpacity: 0.28,
   },
   {
-    // Ch 6 · Validación & Hallazgo 00 UTC (Crepúsculo científico azul pizarra limpio)
-    p: 0.695,
-    zenith: new THREE.Color('#061329'),
-    midSky: new THREE.Color('#193860'),
-    horizon: new THREE.Color('#7FA0BF'),
-    ground: new THREE.Color('#233852'),
-    fog: new THREE.Color('#435F7D'),
-    fogDensity: 0.0045,
-    sunDir: new THREE.Vector3(-0.46, 0.48, -0.56).normalize(),
-    sunColor: new THREE.Color('#CBE2FA'),
-    sunIntensity: 1.42,
-    skyAmbient: new THREE.Color('#6F96C2'),
-    groundAmbient: new THREE.Color('#344E6B'),
-    rimColor: new THREE.Color('#95BCE3'),
-    rimIntensity: 0.50,
-    mistColor: new THREE.Color('#A8C2DC'),
-    mistOpacity: 0.22,
-    starOpacity: 0.24,
+    // Ch 09 · Crepúsculo Acero Científico (Hallazgo WRF 00:00 UTC)
+    p: 0.71,
+    zenith: new THREE.Color('#06142B'),
+    midSky: new THREE.Color('#1B3C66'),
+    horizon: new THREE.Color('#83A5C6'),
+    ground: new THREE.Color('#253A54'),
+    fog: new THREE.Color('#476482'),
+    fogDensity: 0.0038,
+    sunDir: new THREE.Vector3(-0.46, 0.46, -0.56).normalize(),
+    sunColor: new THREE.Color('#CFE5FC'),
+    sunIntensity: 1.44,
+    skyAmbient: new THREE.Color('#739BC8'),
+    groundAmbient: new THREE.Color('#36506E'),
+    rimColor: new THREE.Color('#9AC0E8'),
+    rimIntensity: 0.52,
+    mistColor: new THREE.Color('#AEC7E0'),
+    mistOpacity: 0.20,
+    starOpacity: 0.28,
     sunGlow: 0.34,
     alpenglow: 0.14,
     cirrusOpacity: 0.20,
   },
   {
-    // Ch 7 · Despacho Operativo COER / SERNANP (Crepúsculo táctico dorado en Huaraz)
-    p: 0.82,
-    zenith: new THREE.Color('#07152B'),
-    midSky: new THREE.Color('#1F3E63'),
-    horizon: new THREE.Color('#C4AF8E'),
-    ground: new THREE.Color('#263B52'),
-    fog: new THREE.Color('#4A5F75'),
-    fogDensity: 0.0045,
-    sunDir: new THREE.Vector3(0.66, 0.34, -0.44).normalize(),
-    sunColor: new THREE.Color('#F5DAAB'),
-    sunIntensity: 1.50,
-    skyAmbient: new THREE.Color('#6D8EB3'),
-    groundAmbient: new THREE.Color('#364D66'),
-    rimColor: new THREE.Color('#98B9DC'),
-    rimIntensity: 0.46,
-    mistColor: new THREE.Color('#CBC3B4'),
+    // Ch 10 · Ocaso Carmesí-Ámbar (Simulador de Fuego +6h en Yungay)
+    p: 0.795,
+    zenith: new THREE.Color('#141226'),
+    midSky: new THREE.Color('#5C3144'),
+    horizon: new THREE.Color('#EA8A54'),
+    ground: new THREE.Color('#3F2C38'),
+    fog: new THREE.Color('#8C544B'),
+    fogDensity: 0.0040,
+    sunDir: new THREE.Vector3(-0.82, 0.19, 0.36).normalize(),
+    sunColor: new THREE.Color('#FFA96B'),
+    sunIntensity: 1.68,
+    skyAmbient: new THREE.Color('#A67172'),
+    groundAmbient: new THREE.Color('#4B3745'),
+    rimColor: new THREE.Color('#D69B8C'),
+    rimIntensity: 0.54,
+    mistColor: new THREE.Color('#EBB99A'),
+    mistOpacity: 0.24,
+    starOpacity: 0.08,
+    sunGlow: 0.88,
+    alpenglow: 0.80,
+    cirrusOpacity: 0.34,
+  },
+  {
+    // Ch 11 · Hora Azul Táctica Dorada (Red de Despacho COER / SERNANP)
+    p: 0.88,
+    zenith: new THREE.Color('#051228'),
+    midSky: new THREE.Color('#1B3B64'),
+    horizon: new THREE.Color('#C8B08A'),
+    ground: new THREE.Color('#233850'),
+    fog: new THREE.Color('#485E76'),
+    fogDensity: 0.0038,
+    sunDir: new THREE.Vector3(0.68, 0.30, -0.44).normalize(),
+    sunColor: new THREE.Color('#F7DCAB'),
+    sunIntensity: 1.52,
+    skyAmbient: new THREE.Color('#6F92B8'),
+    groundAmbient: new THREE.Color('#344C66'),
+    rimColor: new THREE.Color('#9BBCE0'),
+    rimIntensity: 0.48,
+    mistColor: new THREE.Color('#CEC5B4'),
     mistOpacity: 0.22,
-    starOpacity: 0.14,
-    sunGlow: 0.52,
-    alpenglow: 0.45,
+    starOpacity: 0.22,
+    sunGlow: 0.54,
+    alpenglow: 0.48,
     cirrusOpacity: 0.24,
   },
   {
-    // Ch 8 · Impacto Áncash — Amanecer orbital dorado sobre Alpamayo y Huascarán
+    // Ch 12 · Amanecer Rosado-Dorado Monumental (Horizonte Áncash + Biomas restaurados)
     p: 1.00,
-    zenith: new THREE.Color('#061A3B'),
-    midSky: new THREE.Color('#29588B'),
-    horizon: new THREE.Color('#ECD3A3'),
-    ground: new THREE.Color('#3B5673'),
-    fog: new THREE.Color('#8DA3B8'),
-    fogDensity: 0.0039,
-    sunDir: new THREE.Vector3(0.84, 0.24, 0.36).normalize(),
-    sunColor: new THREE.Color('#FFE4B3'),
-    sunIntensity: 1.78,
-    skyAmbient: new THREE.Color('#8AB4DE'),
-    groundAmbient: new THREE.Color('#476280'),
-    rimColor: new THREE.Color('#B5D4F2'),
-    rimIntensity: 0.56,
-    mistColor: new THREE.Color('#F5EBD6'),
-    mistOpacity: 0.46,
+    zenith: new THREE.Color('#071D42'),
+    midSky: new THREE.Color('#2D5F96'),
+    horizon: new THREE.Color('#F2CFAA'),
+    ground: new THREE.Color('#3F5977'),
+    fog: new THREE.Color('#99ACC0'),
+    fogDensity: 0.0032,
+    sunDir: new THREE.Vector3(0.84, 0.23, 0.36).normalize(),
+    sunColor: new THREE.Color('#FFE2B3'),
+    sunIntensity: 1.82,
+    skyAmbient: new THREE.Color('#90BAE3'),
+    groundAmbient: new THREE.Color('#4C6884'),
+    rimColor: new THREE.Color('#BED9F5'),
+    rimIntensity: 0.58,
+    mistColor: new THREE.Color('#F8EDE0'),
+    mistOpacity: 0.44,
     starOpacity: 0.0,
-    sunGlow: 0.92,
-    alpenglow: 0.82,
-    cirrusOpacity: 0.34,
+    sunGlow: 0.94,
+    alpenglow: 0.86,
+    cirrusOpacity: 0.36,
   },
 ];
 
@@ -540,6 +612,7 @@ const TERRAIN_FRAGMENT_SHADER = /* glsl */ `
   uniform float uDualWeight;
   uniform float uTacticalWeight;
   uniform float uContourWeight;
+  uniform float uBiomeWeight;
   uniform float uAlpenglow;
 
   // Iluminación y atmósfera
@@ -651,18 +724,28 @@ const TERRAIN_FRAGMENT_SHADER = /* glsl */ `
     float rockNoise = clamp(hC * 0.66 + fineGrain * 0.22 + strataNoise * 0.12, 0.0, 1.0);
     float strata = sin(vElevM * 0.028 + hC * 4.2) * 0.5 + 0.5;
 
-    // Paleta rocosa mineral más luminosa para evitar bandas negras bajo la nieve
-    vec3 valleyPuna  = srgbToLin(vec3(0.415, 0.380, 0.315)); // #6A6150 pajonal andino seco
-    vec3 warmGranite = srgbToLin(vec3(0.515, 0.460, 0.398)); // #837566 granito Cordillera Blanca
-    vec3 cliffSlate  = srgbToLin(vec3(0.388, 0.395, 0.415)); // #63656A escarpe granítico luminoso
-    vec3 paleScree   = srgbToLin(vec3(0.635, 0.585, 0.518)); // #A29584 morrena y canchal
-    vec3 glacierSnow = srgbToLin(vec3(0.955, 0.968, 0.985)); // #F4F7FB nieve polvo fresca
-    vec3 seracIce    = srgbToLin(vec3(0.665, 0.805, 0.925)); // #AACDF0 hielo glaciar turquesa-azul
+    // Paleta natural por pisos altitudinales: bosques de valle → pajonal → granito → nieve y seracs
+    vec3 valleyForest = srgbToLin(vec3(0.185, 0.315, 0.205)); // #2F5034 queñuales y valles verdes
+    vec3 valleyMeadow = srgbToLin(vec3(0.320, 0.435, 0.255)); // #526F41 laderas fértiles del Callejón
+    vec3 valleyPuna   = srgbToLin(vec3(0.475, 0.450, 0.305)); // #79734E pajonal altoandino (ichu)
+    vec3 warmGranite  = srgbToLin(vec3(0.515, 0.460, 0.398)); // #837566 granito Cordillera Blanca
+    vec3 cliffSlate   = srgbToLin(vec3(0.388, 0.395, 0.415)); // #63656A escarpe granítico luminoso
+    vec3 paleScree    = srgbToLin(vec3(0.635, 0.585, 0.518)); // #A29584 morrena y canchal
+    vec3 glacierSnow  = srgbToLin(vec3(0.965, 0.976, 0.992)); // #F6F9FD nieve polvo fresca
+    vec3 seracIce     = srgbToLin(vec3(0.545, 0.785, 0.935)); // #8BC8EE hielo glaciar turquesa-azul
+
+    float floraPatch = vnoise(vWorldPos.xz * 0.42 + vec2(3.1, -5.4));
+    vec3 lushValley = mix(valleyForest, valleyMeadow, smoothstep(0.28, 0.76, floraPatch));
+    float valleyVegMask = (1.0 - smoothstep(3280.0, 3850.0, vElevM)) * (1.0 - smoothstep(0.28, 0.58, detailSlope));
+    float punaMask = smoothstep(3050.0, 3550.0, vElevM) * (1.0 - smoothstep(3880.0, 4250.0, vElevM)) * (1.0 - smoothstep(0.34, 0.62, detailSlope));
 
     float hValley = smoothstep(1300.0, 2950.0, vElevM);
     float hHighRock = smoothstep(2950.0, 4050.0, vElevM);
     vec3 rockBase = mix(valleyPuna, warmGranite, hValley);
     rockBase = mix(rockBase, mix(cliffSlate, paleScree, strata * 0.52 + rockNoise * 0.48), hHighRock);
+    // Inyección orgánica de vegetación de valle y pajonal según altitud y pendiente
+    rockBase = mix(rockBase, lushValley, valleyVegMask * (0.42 + 0.48 * uBiomeWeight));
+    rockBase = mix(rockBase, valleyPuna, punaMask * (0.28 + 0.38 * uBiomeWeight));
     // Paredes verticales conservan textura granítica azul-gris visible (CERO negro plano)
     rockBase = mix(rockBase, cliffSlate, smoothstep(0.34, 0.68, detailSlope) * 0.68);
     rockBase *= (0.90 + 0.20 * rockNoise);
@@ -831,15 +914,288 @@ const TERRAIN_FRAGMENT_SHADER = /* glsl */ `
     );
 
     float heightAtten = exp(-max(vWorldPos.y - 2.4, 0.0) * 0.072);
-    float fogFactor = 1.0 - exp(-pow(dist * uFogDensity * (0.60 + 0.46 * heightAtten), 1.62));
-    float edgeDist = min(min(vUv.x, 1.0 - vUv.x), min(vUv.y, 1.0 - vUv.y));
-    float edgeHaze = (1.0 - smoothstep(0.0, 0.048, edgeDist)) * 0.58;
-    fogFactor = clamp(max(fogFactor, edgeHaze), 0.0, 0.94);
+    float fogFactor = clamp(1.0 - exp(-pow(dist * uFogDensity * (0.60 + 0.46 * heightAtten), 1.62)), 0.0, 0.92);
 
     vec3 aerialColor = mix(uFogColor, skyMatch, 0.80);
     vec3 finalCol = mix(lit, aerialColor, fogFactor);
 
     gl_FragColor = vec4(finalCol, 1.0);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }
+`;
+
+// ── Shaders del Mundo Exterior Extendido (Cordillera Negra, Marañón y Cartografía Regional) ──
+const OUTER_TERRAIN_VERT = /* glsl */ `
+  attribute float aElevM;
+  attribute float aBlockElevY;
+  attribute float aInnerMix;
+  attribute float aRadialT;
+
+  uniform float uGfsMorph;
+
+  varying vec3 vWorldPos;
+  varying vec3 vNormalW;
+  varying float vElevM;
+  varying float vRadialT;
+
+  void main() {
+    vElevM = aElevM;
+    vRadialT = aRadialT;
+    vec3 pos = position;
+    // El anillo interior (aInnerMix=1) sigue el morph GFS para mantener costura cero con el modelo 3 km
+    if (aInnerMix > 0.001) {
+      pos.y = mix(position.y, aBlockElevY, uGfsMorph * 0.54 * aInnerMix);
+    }
+    vec4 wp = modelMatrix * vec4(pos, 1.0);
+    vWorldPos = wp.xyz;
+    vNormalW = normalize(mat3(modelMatrix) * normal);
+    gl_Position = projectionMatrix * viewMatrix * wp;
+  }
+`;
+
+const OUTER_TERRAIN_FRAG = /* glsl */ `
+  uniform vec3 uSunDir;
+  uniform vec3 uSunColor;
+  uniform float uSunIntensity;
+  uniform vec3 uSkyAmbient;
+  uniform vec3 uGroundAmbient;
+  uniform vec3 uRimColor;
+  uniform float uRimIntensity;
+  uniform vec3 uFogColor;
+  uniform float uFogDensity;
+  uniform vec3 uZenithColor;
+  uniform vec3 uMidSkyColor;
+  uniform vec3 uHorizonColor;
+  uniform vec3 uGroundColor;
+  uniform float uSunGlow;
+  uniform float uAlpenglow;
+  uniform float uGfsMorph;
+  uniform float uTime;
+
+  varying vec3 vWorldPos;
+  varying vec3 vNormalW;
+  varying float vElevM;
+  varying float vRadialT;
+
+  ${SKY_SAMPLE_GLSL}
+
+  vec3 srgbToLin(vec3 c) {
+    return pow(max(c, vec3(0.0)), vec3(2.2));
+  }
+
+  float hash21(vec2 p) {
+    p = fract(p * vec2(127.1, 311.7));
+    p += dot(p, p + 34.5);
+    return fract(p.x * p.y);
+  }
+
+  float vnoise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(
+      mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x),
+      mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x),
+      u.y
+    );
+  }
+
+  void main() {
+    vec3 N = normalize(vNormalW);
+    vec3 L = normalize(uSunDir);
+    float dist = length(cameraPosition - vWorldPos);
+    float slope = clamp(1.0 - N.y, 0.0, 1.0);
+
+    // Paleta rica regional: costa ocre-terracota al Oeste, Cordillera Negra pizarra-violeta,
+    // valles Conchucos/Marañón verde-salvia al Este y crestas nevadas al Sur (Huayhuash)
+    float nBroad = vnoise(vWorldPos.xz * 0.09);
+    float nDetail = vnoise(vWorldPos.xz * 0.36);
+    float westMix = smoothstep(-6.0, -34.0, vWorldPos.x);
+    float eastMix = smoothstep(6.0, 34.0, vWorldPos.x);
+
+    vec3 coastalOchre = srgbToLin(vec3(0.62, 0.44, 0.31)); // estribaciones cálidas hacia la costa
+    vec3 negraViolet  = srgbToLin(vec3(0.37, 0.36, 0.45)); // Cordillera Negra roca pizarra-violeta
+    vec3 eastSage     = srgbToLin(vec3(0.24, 0.38, 0.28)); // valles Conchucos y vertiente Marañón
+    vec3 highlandGold = srgbToLin(vec3(0.56, 0.50, 0.36)); // altiplanicie dorada
+    vec3 ridgeSlate   = srgbToLin(vec3(0.42, 0.44, 0.48));
+    vec3 farSnow      = srgbToLin(vec3(0.88, 0.92, 0.96));
+
+    vec3 baseCol = mix(highlandGold, ridgeSlate, smoothstep(2600.0, 4100.0, vElevM));
+    baseCol = mix(baseCol, mix(negraViolet, coastalOchre, smoothstep(3200.0, 1400.0, vElevM)), westMix * 0.72);
+    baseCol = mix(baseCol, eastSage, eastMix * (1.0 - smoothstep(3100.0, 4200.0, vElevM)) * 0.78);
+    baseCol = mix(baseCol, farSnow, smoothstep(4250.0, 4950.0, vElevM) * (1.0 - smoothstep(0.32, 0.65, slope)) * 0.76);
+    baseCol *= (0.88 + 0.22 * (nBroad * 0.6 + nDetail * 0.4));
+
+    float ndl = dot(N, L);
+    float sunDiff = clamp((ndl + 0.26) / 1.26, 0.0, 1.0);
+    float hemiT = clamp(N.y * 0.5 + 0.5, 0.0, 1.0);
+    vec3 ambient = mix(uGroundAmbient, uSkyAmbient, hemiT) * 0.92;
+    vec3 lit = baseCol * (ambient + uSunColor * sunDiff * uSunIntensity * 0.92);
+
+    // Alpenglow cromático sutil en crestas periféricas
+    float outerGlow = smoothstep(3200.0, 4600.0, vElevM) * smoothstep(0.0, 0.65, ndl) * uAlpenglow * 0.16;
+    lit += srgbToLin(vec3(1.0, 0.78, 0.56)) * outerGlow;
+
+    // Trazos topográficos cada 400 m + retícula regional GFS 27 km (7.38 u) con color sutil
+    float radialFade = (1.0 - smoothstep(0.18, 0.88, vRadialT)) * smoothstep(0.0, 0.03, vRadialT);
+    float c400 = abs(fract(vElevM / 400.0 + 0.5) - 0.5);
+    float contourLine = 1.0 - smoothstep(0.0, max(fwidth(vElevM / 400.0) * 1.35, 0.018), c400);
+    vec3 goldStroke = srgbToLin(vec3(0.89, 0.77, 0.54));
+    lit = mix(lit, goldStroke, contourLine * 0.19 * radialFade);
+
+    // Retícula cartográfica regional 27 km (contexto GFS alrededor del dominio 3 km)
+    vec2 gfsGrid = vWorldPos.xz / (9.0 * 0.82);
+    vec2 gf = abs(fract(gfsGrid - 0.5) - 0.5);
+    vec2 gfw = max(fwidth(gfsGrid), vec2(0.008));
+    vec2 gxy = 1.0 - smoothstep(vec2(0.0), gfw * 1.5, gf);
+    float gridStroke = max(gxy.x, gxy.y);
+    // Cruces luminosas en intersecciones lat/lon
+    float crossNode = (1.0 - smoothstep(0.0, 0.055, length(fract(gfsGrid + 0.5) - 0.5))) * 0.65;
+    vec3 cyanStroke = srgbToLin(vec3(0.56, 0.80, 0.96));
+    float gridVis = mix(0.22, 0.52, uGfsMorph) * radialFade;
+    lit = mix(lit, mix(cyanStroke, goldStroke, 0.45), clamp(gridStroke * gridVis + crossNode * gridVis, 0.0, 0.55));
+
+    // Pulso de onda cartográfica sutil expandiéndose desde la cordillera
+    float wave = exp(-pow(fract(vRadialT * 2.2 - uTime * 0.055) - 0.5, 2.0) * 90.0) * radialFade * 0.08;
+    lit += goldStroke * wave;
+
+    // Fusión atmosférica continua hacia el cielo (cero borde duro en horizonte)
+    vec3 viewDir = normalize(vWorldPos - cameraPosition);
+    vec3 skyMatch = sampleContinuousSky(
+      viewDir, uZenithColor, uMidSkyColor, uHorizonColor, uGroundColor, uSunDir, uSunColor, uSunGlow
+    );
+    float heightAtten = exp(-max(vWorldPos.y - 2.4, 0.0) * 0.072);
+    float fogFactor = 1.0 - exp(-pow(dist * uFogDensity * (0.60 + 0.46 * heightAtten), 1.62));
+    float farHorizonBlend = smoothstep(0.54, 0.97, vRadialT);
+    float finalFog = clamp(max(fogFactor, farHorizonBlend), 0.0, 0.995);
+
+    vec3 aerialColor = mix(uFogColor, skyMatch, 0.86);
+    vec3 finalCol = mix(lit, aerialColor, finalFog);
+
+    gl_FragColor = vec4(finalCol, 1.0);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }
+`;
+
+// ── Shaders de Vegetación Andina Instanciada (Queñuales + Pajonal Ichu) ────
+const FLORA_VERTEX_SHADER = /* glsl */ `
+  attribute vec3 aTint;
+  attribute float aSway;
+
+  uniform float uFloraScale;
+  uniform float uTime;
+  uniform float uWindAmp;
+
+  varying vec3 vNormalW;
+  varying vec3 vWorldPos;
+  varying vec3 vTint;
+  varying float vHeightT;
+
+  void main() {
+    vTint = aTint;
+    vHeightT = clamp(position.y * 2.4, 0.0, 1.0);
+    vec3 localPos = position * uFloraScale;
+    float sway = sin(uTime * 1.85 + aSway) * 0.028 * uWindAmp * vHeightT * uFloraScale;
+    localPos.x += sway;
+    localPos.z += sway * 0.65;
+
+    #ifdef USE_INSTANCING
+      vec4 instPos = instanceMatrix * vec4(localPos, 1.0);
+      vec3 instNorm = normalize(mat3(instanceMatrix) * normal);
+    #else
+      vec4 instPos = vec4(localPos, 1.0);
+      vec3 instNorm = normal;
+    #endif
+
+    vec4 wp = modelMatrix * instPos;
+    vWorldPos = wp.xyz;
+    vNormalW = normalize(mat3(modelMatrix) * instNorm);
+    gl_Position = projectionMatrix * viewMatrix * wp;
+  }
+`;
+
+const FLORA_FRAGMENT_SHADER = /* glsl */ `
+  uniform vec3 uSunDir;
+  uniform vec3 uSunColor;
+  uniform float uSunIntensity;
+  uniform vec3 uSkyAmbient;
+  uniform vec3 uGroundAmbient;
+  uniform vec3 uFogColor;
+  uniform float uFogDensity;
+  uniform vec3 uZenithColor;
+  uniform vec3 uMidSkyColor;
+  uniform vec3 uHorizonColor;
+  uniform vec3 uGroundColor;
+  uniform float uSunGlow;
+
+  varying vec3 vNormalW;
+  varying vec3 vWorldPos;
+  varying vec3 vTint;
+  varying float vHeightT;
+
+  ${SKY_SAMPLE_GLSL}
+
+  vec3 srgbToLin(vec3 c) {
+    return pow(max(c, vec3(0.0)), vec3(2.2));
+  }
+
+  void main() {
+    vec3 N = normalize(vNormalW);
+    vec3 L = normalize(uSunDir);
+    float diff = clamp((dot(N, L) + 0.30) / 1.30, 0.0, 1.0);
+    float hemiT = clamp(N.y * 0.5 + 0.5, 0.0, 1.0);
+    vec3 ambient = mix(uGroundAmbient, uSkyAmbient, hemiT) * (0.76 + 0.28 * vHeightT);
+    vec3 baseCol = srgbToLin(vTint) * (0.78 + 0.34 * vHeightT);
+    vec3 lit = baseCol * (ambient + uSunColor * diff * uSunIntensity * 0.94);
+
+    float dist = length(cameraPosition - vWorldPos);
+    vec3 viewDir = normalize(vWorldPos - cameraPosition);
+    vec3 skyMatch = sampleContinuousSky(
+      viewDir, uZenithColor, uMidSkyColor, uHorizonColor, uGroundColor, uSunDir, uSunColor, uSunGlow
+    );
+    float heightAtten = exp(-max(vWorldPos.y - 2.4, 0.0) * 0.072);
+    float fogFactor = clamp(1.0 - exp(-pow(dist * uFogDensity * (0.60 + 0.46 * heightAtten), 1.62)), 0.0, 0.92);
+    vec3 finalCol = mix(lit, mix(uFogColor, skyMatch, 0.80), fogFactor);
+
+    gl_FragColor = vec4(finalCol, 1.0);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }
+`;
+
+// ── Shader de Lagunas Glaciares Turquesa (Llanganuco, Parón, Querococha) ──
+const LAGOON_VERTEX_SHADER = /* glsl */ `
+  varying vec2 vUv;
+  varying vec3 vWorldPos;
+  void main() {
+    vUv = uv;
+    vec4 wp = modelMatrix * vec4(position, 1.0);
+    vWorldPos = wp.xyz;
+    gl_Position = projectionMatrix * viewMatrix * wp;
+  }
+`;
+
+const LAGOON_FRAGMENT_SHADER = /* glsl */ `
+  uniform vec3 uSunColor;
+  uniform vec3 uSkyAmbient;
+  uniform float uOpacity;
+  uniform float uTime;
+  varying vec2 vUv;
+  varying vec3 vWorldPos;
+
+  void main() {
+    vec2 p = (vUv - 0.5) * 2.0;
+    float r = length(p);
+    float mask = 1.0 - smoothstep(0.55, 1.0, r);
+    if (mask < 0.01) discard;
+    float ripple = 0.92 + 0.08 * sin(vWorldPos.x * 16.0 + uTime * 2.1) * cos(vWorldPos.z * 14.0 - uTime * 1.7);
+    vec3 deepTurq = vec3(0.06, 0.42, 0.52);
+    vec3 glacialCyan = vec3(0.24, 0.72, 0.78);
+    vec3 col = mix(glacialCyan, deepTurq, smoothstep(0.0, 0.82, r)) * ripple;
+    col = mix(col, uSkyAmbient * 0.95 + uSunColor * 0.15, 0.26);
+    gl_FragColor = vec4(col, mask * uOpacity);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }
@@ -1156,6 +1512,7 @@ export class CordilleraExpedition3D {
     this._dualWeight = 0;
     this._tacticalWeight = 0;
     this._contourWeight = 0;
+    this._biomeWeight = 1.0;
     this._coerOpacity = 0;
     this._emberOpacity = 0;
     this._windOpacity = 0.24;
@@ -1219,7 +1576,7 @@ export class CordilleraExpedition3D {
     this._width = w;
     this._height = h;
 
-    this.camera = new THREE.PerspectiveCamera(41, w / h, 0.15, 290);
+    this.camera = new THREE.PerspectiveCamera(41, w / h, 0.15, 420);
     this.camera.position.copy(this._camPos);
     this.camera.lookAt(this._camTarget);
 
@@ -1242,7 +1599,7 @@ export class CordilleraExpedition3D {
     this.controls.enableZoom = true;
     this.controls.maxPolarAngle = Math.PI * 0.485;
     this.controls.minDistance = 6.0;
-    this.controls.maxDistance = 80.0;
+    this.controls.maxDistance = 120.0;
     this.controls.target.copy(this._camTarget);
 
     this.hemiLight = new THREE.HemisphereLight(0x8ab4de, 0x476280, 1.05);
@@ -1256,10 +1613,25 @@ export class CordilleraExpedition3D {
     this.skyMat = null;
     this.terrainMesh = null;
     this.terrainMat = null;
+    this.outerTerrainMesh = null;
+    this.outerTerrainMat = null;
     this.skirtMesh = null;
     this.skirtMat = null;
     this.tex3km = null;
     this.texGfs = null;
+
+    // Contexto cartográfico regional, flora andina instanciada y lagunas glaciares
+    this.cartoGroup = new THREE.Group();
+    this.cartoMats = [];
+    this.scene.add(this.cartoGroup);
+
+    this.floraGroup = new THREE.Group();
+    this.floraMats = [];
+    this.scene.add(this.floraGroup);
+
+    this.lagoonGroup = new THREE.Group();
+    this.lagoonMats = [];
+    this.scene.add(this.lagoonGroup);
 
     this.mistGroup = new THREE.Group();
     this.mistMeshes = [];
@@ -1347,20 +1719,24 @@ export class CordilleraExpedition3D {
     return this._sampleHiDemElev(r, c) * ELEV_SCALE;
   }
 
-  // ── Curvas cinematográficas de cámara (10 nodos para 8 capítulos técnicos) ──
+  // ── Curvas cinematográficas de cámara (14 nodos para 12 capítulos fluidos) ──
   _buildCameraSplines() {
     this.posCurve = new THREE.CatmullRomCurve3(
       [
-        new THREE.Vector3(-10.4, 13.8, 19.6),   // p=0.00 Ch1 Hero Alpino panorámico
-        new THREE.Vector3(-22.0, 21.8, 14.2),   // p=0.14 Ascenso sinóptico
-        new THREE.Vector3(-24.2, 24.4, 8.6),    // p=0.22 Ch2 Problemática GFS 27 km (bloques)
-        new THREE.Vector3(-17.4, 17.8, 16.4),   // p=0.33 Ch3 Impacto Dual (helada -> incendio + pavesas)
-        new THREE.Vector3(-21.2, 17.4, 6.2),    // p=0.45 Ch4 Arquitectura IA FiLM (Huascarán + switch 3km/27km)
-        new THREE.Vector3(-13.8, 15.2, 0.8),    // p=0.58 Ch5 Física Acoplada 3 km (quebrada Llanganuco + vientos)
-        new THREE.Vector3(-22.4, 21.2, -7.8),   // p=0.71 Ch6 Validación & 00 UTC (vista científica alta)
-        new THREE.Vector3(-11.4, 13.8, 17.8),   // p=0.83 Ch7 Despacho COER (Huaraz + balizas + arcos)
-        new THREE.Vector3(-18.6, 18.8, -5.8),   // p=0.92 Ascenso junto a la pared oeste del Huascarán
-        new THREE.Vector3(-12.2, 18.4, -22.6),  // p=1.00 Ch8 Amanecer sobre Alpamayo y Huascarán
+        new THREE.Vector3(-11.2, 13.6, 20.4),   // 00 · Ch01 Alba Hero (valles con flora + nieve Huascarán + entorno)
+        new THREE.Vector3(-15.6, 12.8, 12.6),   // 01 · Ch02 Mañana Biomas (vuelo rasante valles -> cumbres)
+        new THREE.Vector3(-25.8, 25.2, 10.4),   // 02 · Ch03 Pizarra GFS 27 km (bloques + grilla regional exterior)
+        new THREE.Vector3(-18.2, 18.6, 17.8),   // 03 · Ch04 Noche Helada IHA (estrellado sobre puna)
+        new THREE.Vector3(17.4, 15.8, 7.6),     // 04 · Ch05 Pre-Alba Falsas Alarmas (vertiente este Chacas/Chavín)
+        new THREE.Vector3(-19.4, 16.8, 14.2),   // 05 · Ch06 Tarde Seca Incendios IFIA + pavesas
+        new THREE.Vector3(-21.0, 17.6, 5.4),    // 06 · Ch07 Mediodía Red FiLM 3 km (switch en vivo)
+        new THREE.Vector3(-13.4, 14.8, -0.8),   // 07 · Ch08 Sol Alto Física y Viento (Llanganuco + 540 estelas)
+        new THREE.Vector3(-24.0, 22.4, -8.8),   // 08 · Ch09 Crepúsculo 00 UTC (vista sinóptica 70×35)
+        new THREE.Vector3(-14.6, 14.2, -5.2),   // 09 · Ch10 Ocaso Carmesí Simulador Yungay +6 h
+        new THREE.Vector3(-11.8, 14.0, 18.2),   // 10 · Ch11 Hora Azul Red COER (Huaraz + balizas + arcos)
+        new THREE.Vector3(-18.8, 18.4, 2.2),    // 11 · Transición orbital hacia cara norte del Huascarán
+        new THREE.Vector3(-18.0, 18.8, -11.4),  // 12 · Paso junto a glaciares Huascarán y Alpamayo
+        new THREE.Vector3(-12.6, 18.2, -23.2),  // 13 · Ch12 Amanecer Rosado-Dorado Horizonte Áncash
       ],
       false,
       'centripetal',
@@ -1369,16 +1745,20 @@ export class CordilleraExpedition3D {
 
     this.targetCurve = new THREE.CatmullRomCurve3(
       [
-        new THREE.Vector3(0.2, 9.8, -6.2),      // Cumbre Huascarán y cresta blanca
-        new THREE.Vector3(0.3, 6.8, -2.2),      // Cordillera Blanca central
-        new THREE.Vector3(0.8, 6.0, -1.2),      // Macro-bloques GFS 27 km
-        new THREE.Vector3(1.8, 6.8, 3.2),       // Quebradas y Callejón de Huaylas
-        new THREE.Vector3(-0.3, 7.6, -4.0),     // Eje Llanganuco-Huascarán
-        new THREE.Vector3(0.6, 7.8, -5.8),      // Llanganuco y crestas ventosas
-        new THREE.Vector3(0.2, 6.8, -1.6),      // Dominio completo 70×35
-        new THREE.Vector3(2.4, 7.0, 5.2),       // Huaraz · COER y Quilcayhuanca
-        new THREE.Vector3(-0.8, 8.8, -6.0),     // Glaciar Huascarán
-        new THREE.Vector3(-0.7, 9.0, -6.5),     // Amanecer Alpamayo-Huascarán
+        new THREE.Vector3(0.4, 8.6, -5.4),      // 00 · Cresta Huascarán + valles Callejón
+        new THREE.Vector3(-1.4, 7.4, -2.4),     // 01 · Transición queñuales -> glaciares
+        new THREE.Vector3(0.8, 5.8, -1.0),      // 02 · Macro-bloques GFS 27 km
+        new THREE.Vector3(1.8, 6.8, 4.2),       // 03 · Puna y quebradas heladas
+        new THREE.Vector3(3.4, 6.6, -2.8),      // 04 · Chacas y valles Conchucos
+        new THREE.Vector3(0.6, 7.0, 2.6),       // 05 · Laderas secas e incendios IFIA
+        new THREE.Vector3(-0.3, 7.6, -4.2),     // 06 · Eje Llanganuco-Huascarán
+        new THREE.Vector3(0.5, 7.9, -6.2),      // 07 · Corredor de viento Llanganuco
+        new THREE.Vector3(0.2, 6.8, -1.6),      // 08 · Dominio completo 70×35
+        new THREE.Vector3(-1.4, 7.4, -7.2),     // 09 · Foco Yungay / Llanganuco
+        new THREE.Vector3(2.2, 7.0, 5.0),       // 10 · Huaraz COER y Quilcayhuanca
+        new THREE.Vector3(0.0, 8.2, -4.8),      // 11 · Macizo central
+        new THREE.Vector3(-0.6, 8.8, -6.4),     // 12 · Glaciar Huascarán
+        new THREE.Vector3(-0.7, 9.0, -6.8),     // 13 · Amanecer Alpamayo-Huascarán
       ],
       false,
       'centripetal',
@@ -1387,7 +1767,7 @@ export class CordilleraExpedition3D {
   }
 
   _buildSkyDome() {
-    const geo = new THREE.SphereGeometry(205, 36, 26);
+    const geo = new THREE.SphereGeometry(340, 40, 28);
     this.skyMat = new THREE.ShaderMaterial({
       side: THREE.BackSide,
       depthWrite: false,
@@ -1633,6 +2013,8 @@ export class CordilleraExpedition3D {
     this._vGfs = fp.v_gfs || fp.v_3km || null;
 
     this._buildHighResTerrain(snapshot);
+    this._buildAndeanFlora();
+    this._buildGlacierAccents();
     this._buildWindStreamlines();
     this._buildFireEmbers(snapshot);
     this._buildCoerNetwork(snapshot);
@@ -1885,7 +2267,8 @@ export class CordilleraExpedition3D {
         uDualWeight: { value: 0 },
         uTacticalWeight: { value: 0 },
         uContourWeight: { value: 0 },
-        uAlpenglow: { value: 0.72 },
+        uBiomeWeight: { value: 1.0 },
+        uAlpenglow: { value: 0.76 },
         uSunDir: { value: new THREE.Vector3(0.84, 0.27, -0.34).normalize() },
         uSunColor: { value: new THREE.Color('#FFE8BE') },
         uSunIntensity: { value: 1.72 },
@@ -1909,74 +2292,453 @@ export class CordilleraExpedition3D {
     this.terrainMesh = new THREE.Mesh(geo, this.terrainMat);
     this.scene.add(this.terrainMesh);
 
-    this._buildTerrainSkirt(positions, blockElevYAttr);
+    this._buildOuterCordilleraWorld(positions, blockElevYAttr);
+    this._buildCartographicContext(positions);
   }
 
-  _buildTerrainSkirt(terrainPos, blockElevYAttr) {
+  // ── Extensión Topográfica Exterior Continua (cosida al perímetro 70×35 sin saltos) ──
+  _buildOuterCordilleraWorld(terrainPos, blockElevYAttr) {
+    this._disposeMesh(this.outerTerrainMesh);
+
     const hiRows = this.hiRows;
     const hiCols = this.hiCols;
-    const verts = [];
-    const blockY = [];
-    const isTop = [];
+    const hx = (this.cols - 1) * 0.5 * SCALE_X;
+    const hz = (this.rows - 1) * 0.5 * SCALE_Z;
 
-    const pushEdgeQuad = (i1, i2) => {
-      const x1 = terrainPos[i1 * 3], y1 = terrainPos[i1 * 3 + 1], z1 = terrainPos[i1 * 3 + 2], b1 = blockElevYAttr[i1];
-      const x2 = terrainPos[i2 * 3], y2 = terrainPos[i2 * 3 + 1], z2 = terrainPos[i2 * 3 + 2], b2 = blockElevYAttr[i2];
-      verts.push(x1, y1, z1, x1, SKIRT_BASE_Y, z1, x2, y2, z2);
-      blockY.push(b1, SKIRT_BASE_Y, b2);
-      isTop.push(1, 0, 1);
-      verts.push(x2, y2, z2, x1, SKIRT_BASE_Y, z1, x2, SKIRT_BASE_Y, z2);
-      blockY.push(b2, SKIRT_BASE_Y, SKIRT_BASE_Y);
-      isTop.push(1, 0, 0);
+    // Recorre el perímetro exacto del modelo principal en sentido antihorario (paso=2 para fluidez GPU)
+    const borderSamples = [];
+    const pushBorder = (hr, hc) => {
+      const vi = hr * hiCols + hc;
+      borderSamples.push({
+        x: terrainPos[vi * 3],
+        y: terrainPos[vi * 3 + 1],
+        z: terrainPos[vi * 3 + 2],
+        blockY: blockElevYAttr[vi],
+        elevM: terrainPos[vi * 3 + 1] / ELEV_SCALE,
+      });
     };
 
-    for (let hc = 0; hc < hiCols - 1; hc++) {
-      pushEdgeQuad(hc, hc + 1);
-      const nOff = (hiRows - 1) * hiCols;
-      pushEdgeQuad(nOff + hc + 1, nOff + hc);
-    }
-    for (let hr = 0; hr < hiRows - 1; hr++) {
-      pushEdgeQuad((hr + 1) * hiCols, hr * hiCols);
-      pushEdgeQuad(hr * hiCols + (hiCols - 1), (hr + 1) * hiCols + (hiCols - 1));
+    const step = 2;
+    // Borde Sur (hr = 0, hc: 0 -> hiCols-1)
+    for (let hc = 0; hc < hiCols - 1; hc += step) pushBorder(0, hc);
+    // Borde Este (hc = hiCols-1, hr: 0 -> hiRows-1)
+    for (let hr = 0; hr < hiRows - 1; hr += step) pushBorder(hr, hiCols - 1);
+    // Borde Norte (hr = hiRows-1, hc: hiCols-1 -> 0)
+    for (let hc = hiCols - 1; hc > 0; hc -= step) pushBorder(hiRows - 1, hc);
+    // Borde Oeste (hc = 0, hr: hiRows-1 -> 0)
+    for (let hr = hiRows - 1; hr > 0; hr -= step) pushBorder(hr, 0);
+
+    const P = borderSamples.length;
+    const RINGS = 26;
+    const MAX_DIST = 98.0;
+    const totalVerts = (RINGS + 1) * P;
+
+    const posArr = new Float32Array(totalVerts * 3);
+    const elevArr = new Float32Array(totalVerts);
+    const blockArr = new Float32Array(totalVerts);
+    const innerMixArr = new Float32Array(totalVerts);
+    const radialArr = new Float32Array(totalVerts);
+
+    for (let k = 0; k <= RINGS; k++) {
+      const t = k / RINGS;
+      const dist = Math.pow(t, 1.68) * MAX_DIST;
+      const sx = 1.0 + dist / hx;
+      const sz = 1.0 + dist / hz;
+      const blendOut = smoothstep(0.0, 0.24, t);
+      const horizonDrop = 1.0 - smoothstep(0.58, 1.0, t) * 0.72;
+      const innerMix = 1.0 - smoothstep(0.0, 0.14, t);
+
+      for (let i = 0; i < P; i++) {
+        const b = borderSamples[i];
+        const wx = b.x * sx;
+        const wz = b.z * sz;
+
+        // Relieve regional natural: Cordillera Negra (Oeste), Conchucos/Marañón (Este), Huayhuash (Sur)
+        const nMacro = ridgedAreteFbm(wx * 0.048 + 4.2, wz * 0.048 - 2.7, 4);
+        const nFine = ridgedAreteFbm(wx * 0.125 - 7.1, wz * 0.125 + 6.3, 3);
+        const westCoastDrop = smoothstep(-28.0, -90.0, wx);
+        const cordilleraNegra = Math.exp(-Math.pow((wx + 24.0) / 14.0, 2)) * 1380.0;
+        const easternSpurs = Math.exp(-Math.pow((wx - 26.0) / 18.0, 2)) * 1050.0;
+        const southHuayhuash = Math.exp(-Math.pow((wz - 42.0) / 20.0, 2)) * 1450.0;
+
+        const synthBaseM = (
+          2450.0
+          + cordilleraNegra
+          + easternSpurs
+          + southHuayhuash
+          - westCoastDrop * 1650.0
+          + nMacro * 1280.0
+          + nFine * 420.0
+        ) * horizonDrop;
+
+        const elevM = Math.max(120.0, lerp(b.elevM, synthBaseM, blendOut));
+        const wy = k === 0 ? b.y : elevM * ELEV_SCALE;
+
+        const vi = k * P + i;
+        posArr[vi * 3] = wx;
+        posArr[vi * 3 + 1] = wy;
+        posArr[vi * 3 + 2] = wz;
+        elevArr[vi] = elevM;
+        blockArr[vi] = k === 0 ? b.blockY : wy;
+        innerMixArr[vi] = innerMix;
+        radialArr[vi] = t;
+      }
     }
 
-    const xMin = this._gridToWorldX(0);
-    const xMax = this._gridToWorldX(this.cols - 1);
-    const zSouth = this._gridToWorldZ(0);
-    const zNorth = this._gridToWorldZ(this.rows - 1);
-    verts.push(
-      xMin, SKIRT_BASE_Y, zSouth, xMax, SKIRT_BASE_Y, zNorth, xMax, SKIRT_BASE_Y, zSouth,
-      xMin, SKIRT_BASE_Y, zSouth, xMin, SKIRT_BASE_Y, zNorth, xMax, SKIRT_BASE_Y, zNorth
-    );
-    for (let k = 0; k < 6; k++) {
-      blockY.push(SKIRT_BASE_Y);
-      isTop.push(0);
+    const indices = new Uint32Array(RINGS * P * 6);
+    let ptr = 0;
+    for (let k = 0; k < RINGS; k++) {
+      for (let i = 0; i < P; i++) {
+        const nextI = (i + 1) % P;
+        const a = k * P + i;
+        const b = k * P + nextI;
+        const c = (k + 1) * P + i;
+        const d = (k + 1) * P + nextI;
+        indices[ptr++] = a;
+        indices[ptr++] = c;
+        indices[ptr++] = b;
+        indices[ptr++] = b;
+        indices[ptr++] = c;
+        indices[ptr++] = d;
+      }
     }
 
     const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
-    geo.setAttribute('aBlockElevY', new THREE.Float32BufferAttribute(blockY, 1));
-    geo.setAttribute('aIsTop', new THREE.Float32BufferAttribute(isTop, 1));
+    geo.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+    geo.setAttribute('aElevM', new THREE.BufferAttribute(elevArr, 1));
+    geo.setAttribute('aBlockElevY', new THREE.BufferAttribute(blockArr, 1));
+    geo.setAttribute('aInnerMix', new THREE.BufferAttribute(innerMixArr, 1));
+    geo.setAttribute('aRadialT', new THREE.BufferAttribute(radialArr, 1));
+    geo.setIndex(new THREE.BufferAttribute(indices, 1));
+    geo.computeVertexNormals();
 
-    this.skirtMat = new THREE.ShaderMaterial({
+    this.outerTerrainMat = new THREE.ShaderMaterial({
       uniforms: {
-        uGfsMorph: { value: 0 },
-        uFogColor: { value: new THREE.Color('#8BA2B8') },
-        uFogDensity: { value: 0.0040 },
-        uZenithColor: { value: new THREE.Color('#061A3B') },
-        uMidSkyColor: { value: new THREE.Color('#27558A') },
-        uHorizonColor: { value: new THREE.Color('#E3CCA2') },
-        uGroundColor: { value: new THREE.Color('#395370') },
-        uSunDir: { value: new THREE.Vector3(0.84, 0.27, -0.34).normalize() },
+        uSunDir: { value: new THREE.Vector3(0.84, 0.26, -0.34).normalize() },
         uSunColor: { value: new THREE.Color('#FFE8BE') },
-        uSunGlow: { value: 0.88 },
+        uSunIntensity: { value: 1.76 },
+        uSkyAmbient: { value: new THREE.Color('#8FB8E3') },
+        uGroundAmbient: { value: new THREE.Color('#4B6784') },
+        uRimColor: { value: new THREE.Color('#B4D4F5') },
+        uRimIntensity: { value: 0.58 },
+        uFogColor: { value: new THREE.Color('#95ACC2') },
+        uFogDensity: { value: 0.0033 },
+        uZenithColor: { value: new THREE.Color('#071D42') },
+        uMidSkyColor: { value: new THREE.Color('#2B5D96') },
+        uHorizonColor: { value: new THREE.Color('#EBD2A4') },
+        uGroundColor: { value: new THREE.Color('#3D5B78') },
+        uSunGlow: { value: 0.90 },
+        uAlpenglow: { value: 0.76 },
+        uGfsMorph: { value: 0.0 },
+        uTime: { value: 0.0 },
       },
-      vertexShader: SKIRT_VERTEX_SHADER,
-      fragmentShader: SKIRT_FRAGMENT_SHADER,
+      vertexShader: OUTER_TERRAIN_VERT,
+      fragmentShader: OUTER_TERRAIN_FRAG,
       side: THREE.DoubleSide,
     });
-    this.skirtMesh = new THREE.Mesh(geo, this.skirtMat);
-    this.scene.add(this.skirtMesh);
+
+    this.outerTerrainMesh = new THREE.Mesh(geo, this.outerTerrainMat);
+    this.scene.add(this.outerTerrainMesh);
+  }
+
+  // ── Trazos Cartográficos Regionales y Marco Dorado del Dominio 3 km ──
+  _buildCartographicContext(terrainPos) {
+    this._clearGroup(this.cartoGroup);
+    this.cartoMats.length = 0;
+
+    const hiRows = this.hiRows;
+    const hiCols = this.hiCols;
+    const borderPts = [];
+    const pushPt = (hr, hc) => {
+      const vi = hr * hiCols + hc;
+      borderPts.push(new THREE.Vector3(terrainPos[vi * 3], terrainPos[vi * 3 + 1] + 0.12, terrainPos[vi * 3 + 2]));
+    };
+    for (let hc = 0; hc < hiCols; hc += 2) pushPt(0, hc);
+    for (let hr = 0; hr < hiRows; hr += 2) pushPt(hr, hiCols - 1);
+    for (let hc = hiCols - 1; hc >= 0; hc -= 2) pushPt(hiRows - 1, hc);
+    for (let hr = hiRows - 1; hr >= 0; hr -= 2) pushPt(hr, 0);
+
+    const frameGeo = new THREE.BufferGeometry().setFromPoints(borderPts);
+    const frameMat = new THREE.LineBasicMaterial({
+      color: 0xe6c88a,
+      transparent: true,
+      opacity: 0.52,
+      depthWrite: false,
+    });
+    this.cartoMats.push(frameMat);
+    const frameLoop = new THREE.LineLoop(frameGeo, frameMat);
+    frameLoop.renderOrder = 3;
+    this.cartoGroup.add(frameLoop);
+
+    // 4 escuadras arquitectónicas extendidas en las esquinas del dominio 3 km
+    const hx = (this.cols - 1) * 0.5 * SCALE_X;
+    const hz = (this.rows - 1) * 0.5 * SCALE_Z;
+    const tickVerts = [];
+    const corners = [
+      { x: -hx, z: hz, dx: -1, dz: 1, hr: 0, hc: 0 },
+      { x: hx, z: hz, dx: 1, dz: 1, hr: 0, hc: hiCols - 1 },
+      { x: hx, z: -hz, dx: 1, dz: -1, hr: hiRows - 1, hc: hiCols - 1 },
+      { x: -hx, z: -hz, dx: -1, dz: -1, hr: hiRows - 1, hc: 0 },
+    ];
+    for (const c of corners) {
+      const vi = c.hr * hiCols + c.hc;
+      const y = terrainPos[vi * 3 + 1] + 0.16;
+      tickVerts.push(c.x, y, c.z, c.x + c.dx * 3.8, y, c.z);
+      tickVerts.push(c.x, y, c.z, c.x, y, c.z + c.dz * 3.8);
+      tickVerts.push(c.x, y, c.z, c.x, y + 1.8, c.z);
+    }
+    const tickGeo = new THREE.BufferGeometry();
+    tickGeo.setAttribute('position', new THREE.Float32BufferAttribute(tickVerts, 3));
+    const tickMat = new THREE.LineBasicMaterial({
+      color: 0x8ec8f2,
+      transparent: true,
+      opacity: 0.48,
+      depthWrite: false,
+    });
+    this.cartoMats.push(tickMat);
+    const ticks = new THREE.LineSegments(tickGeo, tickMat);
+    ticks.renderOrder = 3;
+    this.cartoGroup.add(ticks);
+
+    // Dos anillos orbitales sutiles de altimetría regional rodeando la cordillera en el horizonte
+    const makeRing = (rx, rz, y, colorHex, opacity) => {
+      const segs = 96;
+      const pts = [];
+      for (let i = 0; i <= segs; i++) {
+        const a = (i / segs) * Math.PI * 2;
+        pts.push(new THREE.Vector3(Math.cos(a) * rx, y, Math.sin(a) * rz));
+      }
+      const g = new THREE.BufferGeometry().setFromPoints(pts);
+      const m = new THREE.LineBasicMaterial({
+        color: colorHex,
+        transparent: true,
+        opacity,
+        depthWrite: false,
+      });
+      this.cartoMats.push(m);
+      const ln = new THREE.Line(g, m);
+      ln.renderOrder = 1;
+      this.cartoGroup.add(ln);
+    };
+    makeRing(38, 48, 4.4, 0xd9ba82, 0.20);
+    makeRing(58, 68, 5.8, 0x7cb5e0, 0.15);
+  }
+
+  // ── Geometrías ligeras para Flora Andina (Queñual + Pajonal Ichu) ──
+  _createQuenualGeometry() {
+    // Árbol andino de 2 copas orgánicas + tronco en una sola geometría (~36 triángulos)
+    const parts = [];
+    const addCone = (rBot, rTop, h, yOff, segs, twist = 0) => {
+      const g = new THREE.CylinderGeometry(rTop, rBot, h, segs, 1, false);
+      g.rotateY(twist);
+      g.translate(0, yOff + h * 0.5, 0);
+      parts.push(g.toNonIndexed());
+      g.dispose();
+    };
+    addCone(0.032, 0.018, 0.14, 0.0, 5, 0);
+    addCone(0.155, 0.045, 0.24, 0.11, 6, 0.2);
+    addCone(0.115, 0.008, 0.22, 0.27, 6, 0.7);
+
+    const totalVerts = parts.reduce((acc, g) => acc + g.attributes.position.count, 0);
+    const pos = new Float32Array(totalVerts * 3);
+    const norm = new Float32Array(totalVerts * 3);
+    let offset = 0;
+    for (const g of parts) {
+      g.computeVertexNormals();
+      pos.set(g.attributes.position.array, offset * 3);
+      norm.set(g.attributes.normal.array, offset * 3);
+      offset += g.attributes.position.count;
+      g.dispose();
+    }
+    const merged = new THREE.BufferGeometry();
+    merged.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    merged.setAttribute('normal', new THREE.BufferAttribute(norm, 3));
+    return merged;
+  }
+
+  _createIchuGeometry() {
+    // Mata baja de pajonal / ichu altoandino
+    const g = new THREE.DodecahedronGeometry(0.11, 0);
+    g.scale(1.25, 0.72, 1.25);
+    g.translate(0, 0.055, 0);
+    const out = g.index ? g.toNonIndexed() : g;
+    out.computeVertexNormals();
+    if (out !== g) g.dispose();
+    return out;
+  }
+
+  // ── Biomas 3D por Ubicación: Plantas en valles (< 3,980 m) y Cero plantas sobre nieve ──
+  _buildAndeanFlora() {
+    this._clearGroup(this.floraGroup);
+    this.floraMats.length = 0;
+    if (!this.hiDem) return;
+
+    const treeTransforms = [];
+    const ichuTransforms = [];
+    const maxTrees = 740;
+    const maxIchu = 520;
+
+    const stepR = 0.65;
+    const stepC = 0.65;
+    let seedIdx = 0;
+
+    for (let r = 1.5; r < this.rows - 2.5; r += stepR) {
+      for (let c = 1.5; c < this.cols - 2.5; c += stepC) {
+        seedIdx++;
+        const jr = r + (hash2D(seedIdx, 19) - 0.5) * 0.58;
+        const jc = c + (hash2D(seedIdx, 43) - 0.5) * 0.58;
+        const elev = this._sampleHiDemElev(jr, jc);
+
+        // Sin vegetación sobre la cota nival/glaciar
+        if (elev < 1150 || elev > 3980) continue;
+
+        // Pendiente local en metros/celda
+        const eR = this._sampleHiDemElev(Math.min(this.rows - 1, jr + 0.5), jc);
+        const eC = this._sampleHiDemElev(jr, Math.min(this.cols - 1, jc + 0.5));
+        const slope = Math.hypot(eR - elev, eC - elev) / 1500.0;
+
+        // Agrupación natural por rodales en quebradas y Callejón de Huaylas
+        const groveNoise = valueNoise2D(jc * 0.36 + 2.1, jr * 0.36 - 4.7);
+        const chance = hash2D(seedIdx, 97);
+
+        if (elev <= 3620 && slope < 0.40 && groveNoise > 0.34 && chance > 0.38 && treeTransforms.length < maxTrees) {
+          treeTransforms.push({
+            x: this._gridToWorldX(jc),
+            y: elev * ELEV_SCALE - 0.02,
+            z: this._gridToWorldZ(jr),
+            scale: lerp(0.85, 1.55, hash2D(seedIdx, 131)),
+            rotY: hash2D(seedIdx, 173) * Math.PI * 2,
+            tintPick: hash2D(seedIdx, 227),
+            sway: hash2D(seedIdx, 281) * Math.PI * 2,
+          });
+        } else if (elev >= 3250 && elev <= 3980 && slope < 0.44 && groveNoise > 0.30 && chance > 0.46 && ichuTransforms.length < maxIchu) {
+          ichuTransforms.push({
+            x: this._gridToWorldX(jc),
+            y: elev * ELEV_SCALE - 0.01,
+            z: this._gridToWorldZ(jr),
+            scale: lerp(0.75, 1.40, hash2D(seedIdx, 311)),
+            rotY: hash2D(seedIdx, 349) * Math.PI * 2,
+            tintPick: hash2D(seedIdx, 389),
+            sway: hash2D(seedIdx, 419) * Math.PI * 2,
+          });
+        }
+      }
+    }
+
+    const createFloraMesh = (baseGeo, items, palette) => {
+      if (!items.length) {
+        baseGeo.dispose();
+        return;
+      }
+      const n = items.length;
+      const tints = new Float32Array(n * 3);
+      const sways = new Float32Array(n);
+      const mat4 = new THREE.Matrix4();
+      const quat = new THREE.Quaternion();
+      const posV = new THREE.Vector3();
+      const scaleV = new THREE.Vector3();
+      const euler = new THREE.Euler();
+
+      baseGeo.setAttribute('aTint', new THREE.InstancedBufferAttribute(tints, 3));
+      baseGeo.setAttribute('aSway', new THREE.InstancedBufferAttribute(sways, 1));
+
+      const mat = new THREE.ShaderMaterial({
+        uniforms: {
+          uFloraScale: { value: 1.0 },
+          uTime: { value: 0.0 },
+          uWindAmp: { value: 0.35 },
+          uSunDir: { value: new THREE.Vector3(0.84, 0.26, -0.34).normalize() },
+          uSunColor: { value: new THREE.Color('#FFE8BE') },
+          uSunIntensity: { value: 1.76 },
+          uSkyAmbient: { value: new THREE.Color('#8FB8E3') },
+          uGroundAmbient: { value: new THREE.Color('#4B6784') },
+          uFogColor: { value: new THREE.Color('#95ACC2') },
+          uFogDensity: { value: 0.0033 },
+          uZenithColor: { value: new THREE.Color('#071D42') },
+          uMidSkyColor: { value: new THREE.Color('#2B5D96') },
+          uHorizonColor: { value: new THREE.Color('#EBD2A4') },
+          uGroundColor: { value: new THREE.Color('#3D5B78') },
+          uSunGlow: { value: 0.90 },
+        },
+        vertexShader: FLORA_VERTEX_SHADER,
+        fragmentShader: FLORA_FRAGMENT_SHADER,
+      });
+      this.floraMats.push(mat);
+
+      const instMesh = new THREE.InstancedMesh(baseGeo, mat, n);
+      for (let i = 0; i < n; i++) {
+        const it = items[i];
+        posV.set(it.x, it.y, it.z);
+        euler.set(0, it.rotY, 0);
+        quat.setFromEuler(euler);
+        scaleV.setScalar(it.scale);
+        mat4.compose(posV, quat, scaleV);
+        instMesh.setMatrixAt(i, mat4);
+
+        const palCol = palette[Math.min(palette.length - 1, Math.floor(it.tintPick * palette.length))];
+        tints[i * 3] = palCol[0];
+        tints[i * 3 + 1] = palCol[1];
+        tints[i * 3 + 2] = palCol[2];
+        sways[i] = it.sway;
+      }
+      instMesh.instanceMatrix.needsUpdate = true;
+      instMesh.frustumCulled = false;
+      this.floraGroup.add(instMesh);
+    };
+
+    // Queñuales y bosques de valle (oliva profundo, pino andino, eucalipto, salvia)
+    createFloraMesh(this._createQuenualGeometry(), treeTransforms, [
+      [0.16, 0.30, 0.19],
+      [0.22, 0.38, 0.23],
+      [0.29, 0.45, 0.27],
+      [0.36, 0.49, 0.27],
+    ]);
+
+    // Pajonal / ichu altoandino (dorado-oliva y verde puna)
+    createFloraMesh(this._createIchuGeometry(), ichuTransforms, [
+      [0.52, 0.51, 0.28],
+      [0.44, 0.48, 0.26],
+      [0.58, 0.53, 0.31],
+      [0.37, 0.44, 0.25],
+    ]);
+  }
+
+  // ── Lagunas Glaciares Turquesa en Alta Montaña (Llanganuco, Parón, Querococha) ──
+  _buildGlacierAccents() {
+    this._clearGroup(this.lagoonGroup);
+    this.lagoonMats.length = 0;
+    if (!this.hiDem) return;
+
+    const lagoons = [
+      { r: 44.0, c: 13.8, rx: 1.05, rz: 0.52, rot: -0.35 }, // Llanganuco
+      { r: 47.4, c: 12.6, rx: 1.15, rz: 0.48, rot: -0.22 }, // Laguna Parón
+      { r: 17.4, c: 22.8, rx: 0.96, rz: 0.58, rot: 0.40 },  // Querococha
+      { r: 30.2, c: 22.4, rx: 0.78, rz: 0.42, rot: 0.18 },  // Palcacocha / Quilcayhuanca
+    ];
+
+    for (const lg of lagoons) {
+      const elev = this._sampleHiDemElev(lg.r, lg.c);
+      const geo = new THREE.PlaneGeometry(lg.rx * 2, lg.rz * 2, 1, 1);
+      geo.rotateX(-Math.PI * 0.5);
+      const mat = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        uniforms: {
+          uSunColor: { value: new THREE.Color('#FFE8BE') },
+          uSkyAmbient: { value: new THREE.Color('#8FB8E3') },
+          uOpacity: { value: 0.88 },
+          uTime: { value: 0.0 },
+        },
+        vertexShader: LAGOON_VERTEX_SHADER,
+        fragmentShader: LAGOON_FRAGMENT_SHADER,
+      });
+      this.lagoonMats.push(mat);
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(this._gridToWorldX(lg.c), elev * ELEV_SCALE + 0.08, this._gridToWorldZ(lg.r));
+      mesh.rotation.y = lg.rot;
+      mesh.renderOrder = 2;
+      this.lagoonGroup.add(mesh);
+    }
   }
 
   // ── 540 líneas de viento con gradiente aerodinámico de velocidad ─────────
@@ -2399,9 +3161,9 @@ export class CordilleraExpedition3D {
     if (w <= 0 || h <= 0) return;
 
     const p = this.currentProgress;
-    const panelActiveDesktop = this.panelOpen && !this.freeFlight && w >= 900 && p >= 0.09;
-    const panelActiveMobile = this.panelOpen && !this.freeFlight && w < 900 && p >= 0.09;
-    const heroActive = p < 0.095 && !this.freeFlight;
+    const panelActiveDesktop = this.panelOpen && !this.freeFlight && w >= 900 && p >= 0.068;
+    const panelActiveMobile = this.panelOpen && !this.freeFlight && w < 900 && p >= 0.068;
+    const heroActive = p < 0.075 && !this.freeFlight;
     const stage = this.activeStageIdx;
 
     for (let i = 0; i < count; i++) {
@@ -2465,9 +3227,10 @@ export class CordilleraExpedition3D {
       }
 
       let prio = it.basePriority;
-      if (stage === 6 && (it.id === 'huaraz' || it.id === 'pnh_quilcayhuanca')) prio += 28;
-      if ((stage === 3 || stage === 4) && it.kind === 'pnh') prio += 16;
-      if (stage === 7 && (it.id === 'huascaran' || it.id === 'alpamayo')) prio += 20;
+      if (stage === 4 && (it.id === 'chacas' || it.id === 'caraz')) prio += 30;
+      if ((stage === 6 || stage === 7 || stage === 9) && it.kind === 'pnh') prio += 22;
+      if (stage === 10 && (it.id === 'huaraz' || it.id === 'pnh_quilcayhuanca')) prio += 28;
+      if ((stage === 0 || stage === 1 || stage === 11) && (it.id === 'huascaran' || it.id === 'alpamayo')) prio += 20;
 
       it.sx = sx;
       it.sy = sy;
@@ -2609,7 +3372,7 @@ export class CordilleraExpedition3D {
     for (let i = 0; i < STAGE_BOUNDS.length; i++) {
       if (p < STAGE_BOUNDS[i]) return i;
     }
-    return 7;
+    return 11;
   }
 
   _sampleAtmosphere(p) {
@@ -2655,53 +3418,75 @@ export class CordilleraExpedition3D {
     this._sampleAtmosphere(p);
     const atmo = this._atmo;
 
-    // Morph continuo a lo largo de los 8 capítulos:
-    // Ch2 [0.11–0.23]: GFS 27 km | Ch3 [0.23–0.36]: Helada -> Incendio + Pavesas
-    // Ch4 [0.36–0.50]: Arquitectura 3 km Dual | Ch5 [0.50–0.63]: Física 3 km + Viento + Curvas 500m
-    // Ch6 [0.63–0.76]: Validación 00 UTC + Curvas | Ch7 [0.76–0.88]: Despacho COER + Balizas/Arcos
-    // Ch8 [0.88–1.00]: Impacto Áncash (Amanecer limpio en el Huascarán)
-    let targetGfs = smoothstep(0.09, 0.15, p) * (1.0 - smoothstep(0.20, 0.25, p));
-    let targetFrost = smoothstep(0.21, 0.255, p) * (1.0 - smoothstep(0.295, 0.34, p)) * 0.96;
-    let targetFire = smoothstep(0.285, 0.33, p) * (1.0 - smoothstep(0.365, 0.40, p)) * 0.96;
-    let targetDual = smoothstep(0.355, 0.40, p) * (1.0 - smoothstep(0.61, 0.66, p)) * 0.94;
-    let targetTac = smoothstep(0.62, 0.67, p) * (1.0 - smoothstep(0.85, 0.90, p)) * 0.90;
-    let targetContour = smoothstep(0.49, 0.54, p) * (1.0 - smoothstep(0.86, 0.91, p)) * 0.92;
-    let targetCoer = smoothstep(0.74, 0.79, p) * (1.0 - smoothstep(0.86, 0.91, p));
+    // Morph continuo a lo largo de los 12 capítulos:
+    // Ch01 [0.00–0.08] Alba Hero + Biomas 100% | Ch02 [0.08–0.16] Mañana Biomas (flora/nieve)
+    // Ch03 [0.16–0.25] Pizarra GFS 27 km | Ch04 [0.25–0.33] Medianoche Helada IHA
+    // Ch05 [0.33–0.42] Pre-Alba Falsas Alarmas | Ch06 [0.42–0.50] Tarde Seca Incendios IFIA
+    // Ch07 [0.50–0.59] Mediodía Red FiLM 3 km (Switch) | Ch08 [0.59–0.67] Sol Alto Física + Viento
+    // Ch09 [0.67–0.75] Crepúsculo 00 UTC | Ch10 [0.75–0.84] Ocaso Simulador Yungay +6h
+    // Ch11 [0.84–0.92] Hora Azul Red COER | Ch12 [0.92–1.00] Amanecer Horizonte + Biomas 100%
+    let targetGfs = smoothstep(0.145, 0.19, p) * (1.0 - smoothstep(0.23, 0.27, p));
+    let targetFrost = smoothstep(0.235, 0.275, p) * (1.0 - smoothstep(0.39, 0.435, p)) * 0.95;
+    let targetFire = Math.max(
+      smoothstep(0.405, 0.445, p) * (1.0 - smoothstep(0.485, 0.525, p)) * 0.96,
+      smoothstep(0.735, 0.775, p) * (1.0 - smoothstep(0.825, 0.86, p)) * 0.86
+    );
+    let targetDual = smoothstep(0.485, 0.53, p) * (1.0 - smoothstep(0.65, 0.695, p)) * 0.94;
+    let targetTac = Math.max(
+      smoothstep(0.655, 0.695, p) * (1.0 - smoothstep(0.745, 0.78, p)) * 0.90,
+      smoothstep(0.825, 0.86, p) * (1.0 - smoothstep(0.905, 0.94, p)) * 0.88
+    );
+    let targetContour = Math.max(
+      smoothstep(0.33, 0.37, p) * (1.0 - smoothstep(0.40, 0.44, p)) * 0.55,
+      smoothstep(0.575, 0.615, p) * (1.0 - smoothstep(0.905, 0.945, p)) * 0.92
+    );
+    let targetCoer = smoothstep(0.825, 0.865, p) * (1.0 - smoothstep(0.905, 0.945, p));
     let targetEmber = Math.max(
-      smoothstep(0.29, 0.34, p) * (1.0 - smoothstep(0.38, 0.42, p)) * 0.92,
-      smoothstep(0.50, 0.55, p) * (1.0 - smoothstep(0.62, 0.66, p)) * 0.58
+      smoothstep(0.41, 0.45, p) * (1.0 - smoothstep(0.495, 0.53, p)) * 0.94,
+      smoothstep(0.58, 0.615, p) * (1.0 - smoothstep(0.66, 0.695, p)) * 0.52,
+      smoothstep(0.74, 0.78, p) * (1.0 - smoothstep(0.83, 0.865, p)) * 0.96
+    );
+    // Biomas (plantas/queñuales + lagunas turquesa) al 100% en Ch 01, 02 y 12; se atenúan en mapas térmicos/GFS
+    let targetBiome = Math.max(
+      1.0 - smoothstep(0.14, 0.20, p),
+      smoothstep(0.905, 0.955, p)
     );
 
     let targetWindOp = 0.24;
     let targetWindGfs = 0.0;
     let targetWindAudio = 0.28;
 
-    if (p < 0.11) {
+    if (p < 0.16) {
       targetWindOp = 0.22;
-      targetWindAudio = 0.26;
-    } else if (p < 0.23) {
+      targetWindAudio = 0.28;
+    } else if (p < 0.25) {
       targetWindOp = 0.16;
       targetWindGfs = 1.0;
-      targetWindAudio = 0.16;
-    } else if (p < 0.36) {
-      const f = clamp01((p - 0.23) / 0.13);
-      targetWindOp = lerp(0.30, 0.58, f);
-      targetWindAudio = lerp(0.34, 0.66, f);
-    } else if (p < 0.63) {
-      targetWindOp = 0.88;
-      targetWindAudio = 0.88;
-    } else if (p < 0.76) {
+      targetWindAudio = 0.18;
+    } else if (p < 0.42) {
+      targetWindOp = 0.34;
+      targetWindAudio = 0.36;
+    } else if (p < 0.50) {
+      targetWindOp = 0.70;
+      targetWindAudio = 0.76;
+    } else if (p < 0.67) {
+      targetWindOp = 0.90;
+      targetWindAudio = 0.90;
+    } else if (p < 0.75) {
       targetWindOp = 0.44;
-      targetWindAudio = 0.46;
-    } else if (p < 0.88) {
+      targetWindAudio = 0.48;
+    } else if (p < 0.84) {
+      targetWindOp = 0.84;
+      targetWindAudio = 0.86;
+    } else if (p < 0.92) {
       targetWindOp = 0.38;
-      targetWindAudio = 0.58;
+      targetWindAudio = 0.54;
     } else {
-      targetWindOp = 0.32;
-      targetWindAudio = 0.40;
+      targetWindOp = 0.30;
+      targetWindAudio = 0.42;
     }
 
-    const inDataChapters = p >= 0.09 && p <= 0.89;
+    const inDataChapters = p >= 0.15 && p <= 0.93;
     if (this.resolutionOverride === 'gfs27') {
       targetGfs = 1.0;
       targetDual = 0.0;
@@ -2710,12 +3495,13 @@ export class CordilleraExpedition3D {
       targetTac = 0.0;
       targetContour = 0.0;
       targetEmber = 0.0;
+      targetBiome = 0.0;
       targetWindOp = 0.24;
       targetWindGfs = 1.0;
       targetWindAudio = 0.20;
     } else if (this.resolutionOverride === 'model3' && inDataChapters) {
       targetGfs = 0.0;
-      if (this.activeStageIdx === 1 || this.activeStageIdx === 3 || this.activeStageIdx === 4) {
+      if (this.activeStageIdx === 2 || this.activeStageIdx === 6 || this.activeStageIdx === 7) {
         targetDual = Math.max(targetDual, 0.94);
         targetWindOp = Math.max(targetWindOp, 0.88);
         targetWindGfs = 0.0;
@@ -2731,6 +3517,7 @@ export class CordilleraExpedition3D {
     this._dualWeight = THREE.MathUtils.damp(this._dualWeight, targetDual, dampLambda, stepDt);
     this._tacticalWeight = THREE.MathUtils.damp(this._tacticalWeight, targetTac, dampLambda, stepDt);
     this._contourWeight = THREE.MathUtils.damp(this._contourWeight, targetContour, dampLambda, stepDt);
+    this._biomeWeight = THREE.MathUtils.damp(this._biomeWeight, targetBiome, dampLambda, stepDt);
     this._coerOpacity = THREE.MathUtils.damp(this._coerOpacity, targetCoer, dampLambda, stepDt);
     this._emberOpacity = THREE.MathUtils.damp(this._emberOpacity, targetEmber, dampLambda, stepDt);
     this._windOpacity = THREE.MathUtils.damp(this._windOpacity, targetWindOp, dampLambda, stepDt);
@@ -2770,6 +3557,7 @@ export class CordilleraExpedition3D {
       u.uDualWeight.value = this._dualWeight;
       u.uTacticalWeight.value = this._tacticalWeight;
       u.uContourWeight.value = this._contourWeight;
+      u.uBiomeWeight.value = this._biomeWeight;
       u.uAlpenglow.value = atmo.alpenglow;
       u.uSunDir.value.copy(atmo.sunDir);
       u.uSunColor.value.copy(atmo.sunColor);
@@ -2787,18 +3575,63 @@ export class CordilleraExpedition3D {
       u.uSunGlow.value = atmo.sunGlow;
     }
 
-    if (this.skirtMat) {
-      const su = this.skirtMat.uniforms;
-      su.uGfsMorph.value = this._gfsMorph;
-      su.uFogColor.value.copy(atmo.fog);
-      su.uFogDensity.value = atmo.fogDensity;
-      su.uZenithColor.value.copy(atmo.zenith);
-      su.uMidSkyColor.value.copy(atmo.midSky);
-      su.uHorizonColor.value.copy(atmo.horizon);
-      su.uGroundColor.value.copy(atmo.ground);
-      su.uSunDir.value.copy(atmo.sunDir);
-      su.uSunColor.value.copy(atmo.sunColor);
-      su.uSunGlow.value = atmo.sunGlow;
+    if (this.outerTerrainMat) {
+      const ou = this.outerTerrainMat.uniforms;
+      ou.uGfsMorph.value = this._gfsMorph;
+      ou.uTime.value = animT;
+      ou.uAlpenglow.value = atmo.alpenglow;
+      ou.uSunDir.value.copy(atmo.sunDir);
+      ou.uSunColor.value.copy(atmo.sunColor);
+      ou.uSunIntensity.value = atmo.sunIntensity;
+      ou.uSkyAmbient.value.copy(atmo.skyAmbient);
+      ou.uGroundAmbient.value.copy(atmo.groundAmbient);
+      ou.uRimColor.value.copy(atmo.rimColor);
+      ou.uRimIntensity.value = atmo.rimIntensity;
+      ou.uFogColor.value.copy(atmo.fog);
+      ou.uFogDensity.value = atmo.fogDensity;
+      ou.uZenithColor.value.copy(atmo.zenith);
+      ou.uMidSkyColor.value.copy(atmo.midSky);
+      ou.uHorizonColor.value.copy(atmo.horizon);
+      ou.uGroundColor.value.copy(atmo.ground);
+      ou.uSunGlow.value = atmo.sunGlow;
+    }
+
+    // Flora andina 3D: visible en capítulos naturales (01, 02, 12), se retrae limpiamente en GFS/mapas térmicos
+    const floraScale = clamp01(this._biomeWeight * (1.0 - this._gfsMorph * 0.95));
+    const showFlora = floraScale > 0.03;
+    this.floraGroup.visible = showFlora;
+    if (showFlora) {
+      for (let i = 0; i < this.floraMats.length; i++) {
+        const fu = this.floraMats[i].uniforms;
+        fu.uFloraScale.value = floraScale;
+        fu.uTime.value = animT;
+        fu.uWindAmp.value = 0.4 + this._windIntensity01 * 1.1;
+        fu.uSunDir.value.copy(atmo.sunDir);
+        fu.uSunColor.value.copy(atmo.sunColor);
+        fu.uSunIntensity.value = atmo.sunIntensity;
+        fu.uSkyAmbient.value.copy(atmo.skyAmbient);
+        fu.uGroundAmbient.value.copy(atmo.groundAmbient);
+        fu.uFogColor.value.copy(atmo.fog);
+        fu.uFogDensity.value = atmo.fogDensity;
+        fu.uZenithColor.value.copy(atmo.zenith);
+        fu.uMidSkyColor.value.copy(atmo.midSky);
+        fu.uHorizonColor.value.copy(atmo.horizon);
+        fu.uGroundColor.value.copy(atmo.ground);
+        fu.uSunGlow.value = atmo.sunGlow;
+      }
+    }
+
+    // Lagunas glaciares turquesa
+    const lagoonOp = clamp01((0.32 + 0.60 * this._biomeWeight) * (1.0 - this._gfsMorph));
+    this.lagoonGroup.visible = lagoonOp > 0.04;
+    if (this.lagoonGroup.visible) {
+      for (let i = 0; i < this.lagoonMats.length; i++) {
+        const lu = this.lagoonMats[i].uniforms;
+        lu.uSunColor.value.copy(atmo.sunColor);
+        lu.uSkyAmbient.value.copy(atmo.skyAmbient);
+        lu.uOpacity.value = lagoonOp;
+        lu.uTime.value = animT;
+      }
     }
 
     for (let i = 0; i < this.mistMeshes.length; i++) {
@@ -2854,7 +3687,7 @@ export class CordilleraExpedition3D {
       if (dist > 0.001) {
         this._viewDir.multiplyScalar(1 / dist);
         this._rightVec.crossVectors(this._viewDir, this._upVec).normalize();
-        const heroWeight = 1.0 - smoothstep(0.05, 0.11, p);
+        const heroWeight = 1.0 - smoothstep(0.04, 0.08, p);
         const shiftFactor = lerp(0.155, 0.075, heroWeight);
         const shift = dist * shiftFactor * this._panelOffsetMix;
         outTarget.addScaledVector(this._rightVec, -shift);
@@ -2882,10 +3715,10 @@ export class CordilleraExpedition3D {
     this.camera.position.add(this._wasdDelta);
     this.controls.target.add(this._wasdDelta);
 
-    this.camera.position.x = clamp(this.camera.position.x, -46, 46);
-    this.camera.position.z = clamp(this.camera.position.z, -52, 52);
+    this.camera.position.x = clamp(this.camera.position.x, -68, 68);
+    this.camera.position.z = clamp(this.camera.position.z, -76, 76);
     const floorY = this._sampleWorldTerrainY(this.camera.position.x, this.camera.position.z) + 1.35;
-    this.camera.position.y = clamp(this.camera.position.y, floorY, 46);
+    this.camera.position.y = clamp(this.camera.position.y, floorY, 56);
   }
 
   _startLoop() {
@@ -2923,7 +3756,7 @@ export class CordilleraExpedition3D {
       this._scrollDrift += this._scrollVel * dt * 0.28;
     }
 
-    const wantOffset = !this.freeFlight && this._width >= 900 && (this.panelOpen || this.currentProgress < 0.095);
+    const wantOffset = !this.freeFlight && this._width >= 900 && (this.panelOpen || this.currentProgress < 0.075);
     this._panelOffsetMix = THREE.MathUtils.damp(
       this._panelOffsetMix,
       wantOffset ? 1.0 : 0.0,
@@ -3068,6 +3901,9 @@ export class CordilleraExpedition3D {
     this._labelOrder.length = 0;
     this.mistMeshes.length = 0;
     this.mistMats.length = 0;
+    this.floraMats.length = 0;
+    this.cartoMats.length = 0;
+    this.lagoonMats.length = 0;
     this.scene.traverse((obj) => {
       if (obj.geometry) obj.geometry.dispose();
       if (obj.material) {

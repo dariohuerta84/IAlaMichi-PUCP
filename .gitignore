@@ -20,7 +20,11 @@ venv/
 # Claves y entorno
 .env
 kaggle.json
+*.bundle
 
 # Carpeta local de descarga Kaggle
 hackathon-ia-pucp-2026/
 hackathon-ia-pucp-2026.zip
+
+# ZIP original representado por partes verificables en docs/packages/
+/KallpaCOER_R2_Humedad_Viento_Equipo_Tecnico.zip

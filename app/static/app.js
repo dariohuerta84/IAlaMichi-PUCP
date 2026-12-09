@@ -17,17 +17,29 @@ const LENIS_EASE = (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t));
 let lenis = null;
 let lastScrollProgress = -1;
 
+const THEME_STORAGE_KEY = 'kallpacoer-theme';
+
+function getInitialTheme() {
+  try {
+    return localStorage.getItem(THEME_STORAGE_KEY) === 'dark' ? 'dark' : 'light';
+  } catch {
+    return 'light';
+  }
+}
+
 const STATE = {
-  mode: 'live',
+  theme: getInitialTheme(),
+  mode: 'historical',
   hours: 48,
   startDate: '2024-06-24',
   endDate: '2024-06-25',
   payload: null,
   hourIdx: 0,
-  layer: 'dual',        // dual | fire | frost | t_c | wind | rh
-  source: 'model',      // model | gfs | delta
-  filter: 'all',        // all | fire | frost | false_alarm
-  activeTab: 'zones',   // zones | audit | copilot | quechua
+  layer: 'dual',          // dual | fire | frost | t_c | wind | rh
+  source: 'model',        // model | gfs | delta
+  filter: 'all',          // all | fire | frost | false_alarm
+  searchQuery: '',
+  activeTab: 'sectors',   // sectors | simulator | contrast | assistant
   selectedZoneId: null,
   showWind: true,
   showPins: true,
@@ -38,7 +50,6 @@ const STATE = {
   threshHighlight: false,
   frostThreshC: 0.5,
   windThreshMs: 8.0,
-  bilingualAlert: null,
 };
 
 // ── Utilidades matemáticas y paletas científicas (alto contraste sobre obsidiana) ──
@@ -190,21 +201,21 @@ const RAMPS = {
 
 const LEGEND_META = {
   dual: {
-    title: 'DUAL · HELADA ← 0 → INCENDIO',
+    title: 'DUAL · HELADA ← 0 → FUEGO',
     grad: 'linear-gradient(90deg, #145cb8 0%, #38a3e6 25%, #7a756e 50%, #e37a2e 76%, #db332e 100%)',
     min: 'Helada 100',
     mid: '0',
-    max: 'Incendio 100',
+    max: 'Fuego 100',
   },
   fire: {
-    title: 'IFIA · PELIGRO INCENDIO (0–100)',
+    title: 'PELIGRO DE FUEGO (0–100)',
     grad: 'linear-gradient(90deg, #575961 0%, #d9b35c 36%, #e6732b 68%, #db2e29 100%)',
     min: '0',
     mid: '50',
     max: '100 Crítico',
   },
   frost: {
-    title: 'IHA · HELADA NOCTURNA (0–100)',
+    title: 'HELADA NOCTURNA (0–100)',
     grad: 'linear-gradient(90deg, #5c5e66 0%, #6badde 36%, #3394eb 72%, #1452b8 100%)',
     min: '0',
     mid: '50',
@@ -225,7 +236,7 @@ const LEGEND_META = {
     max: '13+ m/s',
   },
   rh: {
-    title: 'HUMEDAD RELATIVA 2 M (%)',
+    title: 'HUMEDAD RELATIVA (%)',
     grad: 'linear-gradient(90deg, #db4030 0%, #e3a84a 34%, #57ad9e 68%, #2985d6 100%)',
     min: '10% Seco',
     mid: '55%',
@@ -277,6 +288,9 @@ const CMD_TERRAIN_FRAG = /* glsl */ `
   uniform vec2 uDataSize;
   uniform float uShowSnowCap;
   uniform float uTime;
+  uniform vec3 uFogColor;
+  uniform vec3 uContourColor;
+  uniform float uAmbientBoost;
 
   varying vec2 vUv;
   varying vec3 vNormalW;
@@ -300,27 +314,27 @@ const CMD_TERRAIN_FRAG = /* glsl */ `
     // Nieve discreta sobre casquetes > 4,900 m en modo Dual para anclar la geografía
     float slope = clamp(1.0 - N.y, 0.0, 1.0);
     float snowMask = smoothstep(4850.0, 5280.0, vElevM) * (1.0 - smoothstep(0.45, 0.75, slope)) * uShowSnowCap;
-    vec3 baseAlbedo = mix(dataCol, srgbToLin(vec3(0.90, 0.93, 0.96)), snowMask * 0.62);
+    vec3 baseAlbedo = mix(dataCol, srgbToLin(vec3(0.94, 0.96, 0.98)), snowMask * 0.64);
 
-    // Iluminación topográfica mate de alto contraste (cero brillo plástico)
+    // Iluminación topográfica mate de alto contraste adaptada a Modo Claro / Oscuro
     float diff1 = clamp((dot(N, L1) + 0.22) / 1.22, 0.0, 1.0);
     float diff2 = clamp(dot(N, L2) * 0.5 + 0.5, 0.0, 1.0);
-    vec3 ambient = vec3(0.20, 0.24, 0.30) * (0.78 + 0.24 * vAO);
-    vec3 lit = baseAlbedo * (ambient + vec3(1.0, 0.96, 0.90) * diff1 * 1.16 * (0.80 + 0.20 * vAO) + vec3(0.42, 0.54, 0.70) * diff2 * 0.36);
+    vec3 ambient = (vec3(0.22, 0.26, 0.32) + vec3(uAmbientBoost)) * (0.80 + 0.22 * vAO);
+    vec3 lit = baseAlbedo * (ambient + vec3(1.0, 0.96, 0.90) * diff1 * 1.14 * (0.80 + 0.20 * vAO) + vec3(0.45, 0.56, 0.72) * diff2 * 0.36);
 
     // Curvas topográficas arquitectónicas cada 500 m y 1,000 m
     float c500 = abs(fract(vElevM / 500.0 + 0.5) - 0.5);
     float line500 = 1.0 - smoothstep(0.0, max(fwidth(vElevM / 500.0) * 1.2, 0.014), c500);
     float c1000 = abs(fract(vElevM / 1000.0 + 0.5) - 0.5);
     float line1000 = 1.0 - smoothstep(0.0, max(fwidth(vElevM / 1000.0) * 1.4, 0.012), c1000);
-    lit = mix(lit, srgbToLin(vec3(0.92, 0.89, 0.82)), clamp(line500 * 0.14 + line1000 * 0.18, 0.0, 0.34));
+    lit = mix(lit, srgbToLin(uContourColor), clamp(line500 * 0.16 + line1000 * 0.22, 0.0, 0.38));
 
     // Resaltado dinámico de umbrales del usuario (G = Helada <= umbral, B = Viento >= umbral)
     if (ov.g > 0.08) {
-      lit = mix(lit, srgbToLin(vec3(0.22, 0.75, 0.98)), ov.g * 0.58);
+      lit = mix(lit, srgbToLin(vec3(0.10, 0.62, 0.96)), ov.g * 0.58);
     }
     if (ov.b > 0.08) {
-      lit = mix(lit, srgbToLin(vec3(0.90, 0.76, 0.36)), ov.b * 0.56);
+      lit = mix(lit, srgbToLin(vec3(0.90, 0.72, 0.26)), ov.b * 0.56);
     }
 
     // Simulador 3D de propagación de incendio (+1h carmesí -> +3h ámbar -> +6h ocre)
@@ -333,10 +347,10 @@ const CMD_TERRAIN_FRAG = /* glsl */ `
       lit = mix(lit, simCol * (1.05 * pulse), clamp(ov.r * 0.88 + 0.18, 0.0, 0.92));
     }
 
-    // Bruma atmosférica sutil hacia el fondo obsidiana #0d1016
+    // Bruma atmosférica sutil sincronizada con el tema Claro / Oscuro
     float dist = length(cameraPosition - vWorldPos);
-    float fog = clamp(1.0 - exp(-pow(dist * 0.0068, 1.55)), 0.0, 0.82);
-    vec3 fogCol = srgbToLin(vec3(0.051, 0.063, 0.086));
+    float fog = clamp(1.0 - exp(-pow(dist * 0.0062, 1.55)), 0.0, 0.78);
+    vec3 fogCol = srgbToLin(uFogColor);
     lit = mix(lit, fogCol, fog);
 
     gl_FragColor = vec4(lit, 1.0);
@@ -358,9 +372,13 @@ class CordilleraTwin3D {
     this.scaleZ = 0.66;
     this.elevScale = 0.0022;
 
+    this.theme = STATE.theme || 'light';
+    const isLight = this.theme === 'light';
+    const stageHex = isLight ? 0xe8ecf2 : 0x0d1016;
+
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x0d1016);
-    this.scene.fog = new THREE.FogExp2(0x0d1016, 0.0055);
+    this.scene.background = new THREE.Color(stageHex);
+    this.scene.fog = new THREE.FogExp2(stageHex, 0.0052);
 
     const w = container.clientWidth || 900;
     const h = container.clientHeight || 560;
@@ -560,6 +578,7 @@ class CordilleraTwin3D {
     geo.setIndex(new THREE.BufferAttribute(indices, 1));
     geo.computeVertexNormals();
 
+    const isLight = this.theme === 'light';
     this.terrainMat = new THREE.ShaderMaterial({
       uniforms: {
         uDataTex: { value: this.dataTex },
@@ -567,6 +586,9 @@ class CordilleraTwin3D {
         uDataSize: { value: new THREE.Vector2(this.cols, this.rows) },
         uShowSnowCap: { value: 1.0 },
         uTime: { value: 0.0 },
+        uFogColor: { value: new THREE.Color(isLight ? 0xe8ecf2 : 0x0d1016) },
+        uContourColor: { value: new THREE.Color(isLight ? 0x161922 : 0xebe3d1) },
+        uAmbientBoost: { value: isLight ? 0.24 : 0.0 },
       },
       vertexShader: CMD_TERRAIN_VERT,
       fragmentShader: CMD_TERRAIN_FRAG,
@@ -579,6 +601,34 @@ class CordilleraTwin3D {
     this._buildTerrainSkirt(positions);
     this._buildPins(zones, bases);
     this._initWindStreamlines();
+    this.setTheme(this.theme);
+  }
+
+  setTheme(theme) {
+    this.theme = theme === 'dark' ? 'dark' : 'light';
+    const isLight = this.theme === 'light';
+    const stageHex = isLight ? 0xe8ecf2 : 0x0d1016;
+
+    this.scene.background.setHex(stageHex);
+    if (this.scene.fog) this.scene.fog.color.setHex(stageHex);
+
+    if (this.terrainMat) {
+      this.terrainMat.uniforms.uFogColor.value.setHex(stageHex);
+      this.terrainMat.uniforms.uContourColor.value.setHex(isLight ? 0x161922 : 0xebe3d1);
+      this.terrainMat.uniforms.uAmbientBoost.value = isLight ? 0.24 : 0.0;
+    }
+    if (this.skirtMesh && this.skirtMesh.material) {
+      this.skirtMesh.material.color.setHex(isLight ? 0xcbd2de : 0x161b24);
+    }
+    if (this.windLines && this.windLines.material) {
+      this.windLines.material.color.setHex(isLight ? 0x14171f : 0xf4f0e4);
+      this.windLines.material.opacity = isLight ? 0.62 : 0.56;
+    }
+    for (const item of this.pinLookup.values()) {
+      if (item.stemMat) {
+        item.stemMat.color.setHex(isLight ? 0x18181b : 0xe4e4e7);
+      }
+    }
   }
 
   _buildTerrainSkirt(positions) {
@@ -621,7 +671,7 @@ class CordilleraTwin3D {
       const grp = new THREE.Group();
       grp.position.set(pos.x, pos.y, pos.z);
 
-      const stemMat = new THREE.MeshBasicMaterial({ color: 0xe4e4e7 });
+      const stemMat = new THREE.MeshBasicMaterial({ color: this.theme === 'light' ? 0x18181b : 0xe4e4e7 });
       const headMat = new THREE.MeshStandardMaterial({ color: 0xfafafa, roughness: 0.32 });
       const stem = new THREE.Mesh(stemGeo, stemMat);
       stem.position.y = 0.72;
@@ -631,7 +681,7 @@ class CordilleraTwin3D {
 
       grp.add(stem, head);
       this.pinGroup.add(grp);
-      this.pinLookup.set(z.id, { group: grp, head, headMat, zone: z });
+      this.pinLookup.set(z.id, { group: grp, head, headMat, stemMat, zone: z });
     }
 
     const baseMat = new THREE.MeshStandardMaterial({ color: 0xe2be63, roughness: 0.42 });
@@ -1039,7 +1089,50 @@ class CordilleraTwin3D {
 
 let twin3D = null;
 
-// ── Gestión de Tabs del Inspector Ejecutivo ─────────────────────────────────
+// ── Gestión de Tema Claro / Oscuro (sincronizado con DOM, SVG y WebGL Three.js) ──
+function applyTheme(nextTheme, persist = true) {
+  const theme = nextTheme === 'dark' ? 'dark' : 'light';
+  STATE.theme = theme;
+  const isDark = theme === 'dark';
+
+  document.documentElement.setAttribute('data-theme', theme);
+  document.documentElement.classList.toggle('dark', isDark);
+
+  const btn = document.getElementById('btn-theme-toggle');
+  const icon = document.getElementById('theme-icon');
+  const label = document.getElementById('theme-label');
+  if (icon) icon.textContent = isDark ? '☀' : '☾';
+  if (label) label.textContent = isDark ? 'Claro' : 'Oscuro';
+  if (btn) btn.setAttribute('aria-label', isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
+
+  if (persist) {
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignorar si almacenamiento está bloqueado
+    }
+  }
+
+  if (twin3D) {
+    twin3D.setTheme(theme);
+  }
+  if (STATE.payload) {
+    renderDualSparkline(STATE.payload);
+    const z = STATE.payload.zones.find((item) => item.id === STATE.selectedZoneId);
+    if (z) renderZoneCompareChart(z, STATE.payload);
+  }
+}
+
+function toggleThemeWithTransition() {
+  const next = STATE.theme === 'dark' ? 'light' : 'dark';
+  if (!prefersReducedMotion && typeof document.startViewTransition === 'function') {
+    document.startViewTransition(() => applyTheme(next, true));
+  } else {
+    applyTheme(next, true);
+  }
+}
+
+// ── Gestión de 4 Secciones del Panel Derecho ────────────────────────────────
 function setActiveTab(tabName) {
   STATE.activeTab = tabName;
   document.querySelectorAll('.itab').forEach((btn) => {
@@ -1050,9 +1143,6 @@ function setActiveTab(tabName) {
   document.querySelectorAll('.tab-panel').forEach((panel) => {
     panel.classList.toggle('active', panel.id === `tab-${tabName}`);
   });
-  if (tabName === 'quechua' && STATE.selectedZoneId) {
-    loadBilingualAlert(STATE.selectedZoneId);
-  }
 }
 
 // ── Renderizado UI ──────────────────────────────────────────────────────────
@@ -1065,11 +1155,11 @@ function updateLegend(layer, source) {
   if (!titleEl) return;
 
   if (source === 'delta') {
-    titleEl.textContent = `BRECHA Δ · 3 KM − GFS 27 KM (${layer.toUpperCase()})`;
+    titleEl.textContent = `BRECHA · LOCAL − GLOBAL (${layer.toUpperCase()})`;
     barEl.style.background = 'linear-gradient(90deg, #298aeb 0%, #6b6e75 50%, #e64238 100%)';
-    minEl.textContent = '3 km < GFS';
+    minEl.textContent = 'Menor';
     midEl.textContent = '0';
-    maxEl.textContent = '3 km > GFS';
+    maxEl.textContent = 'Mayor';
     return;
   }
   const meta = LEGEND_META[layer] || LEGEND_META.dual;
@@ -1085,6 +1175,12 @@ function renderDualSparkline(payload) {
   const axisEl = document.getElementById('timeline-axis');
   if (!svg || !payload) return;
 
+  const isLight = STATE.theme === 'light';
+  const gridStroke = isLight ? 'rgba(9,9,11,0.14)' : 'rgba(255,255,255,0.12)';
+  const fireStroke = isLight ? '#d63b42' : '#e5484d';
+  const frostStroke = isLight ? '#0284c7' : '#38bdf8';
+  const cursorStroke = isLight ? '#09090b' : '#e2be63';
+
   const summary = payload.hourly_summary;
   const n = summary.length;
   const W = 800, H = 54, padY = 6;
@@ -1096,10 +1192,10 @@ function renderDualSparkline(payload) {
   const curX = xFor(STATE.hourIdx);
 
   svg.innerHTML = `
-    <line x1="0" y1="${yFor(50).toFixed(1)}" x2="${W}" y2="${yFor(50).toFixed(1)}" stroke="rgba(255,255,255,0.10)" stroke-dasharray="4 4" />
-    <polyline fill="none" stroke="#e5484d" stroke-width="2.2" points="${firePts}" />
-    <polyline fill="none" stroke="#38bdf8" stroke-width="2.2" points="${frostPts}" />
-    <line x1="${curX.toFixed(1)}" y1="0" x2="${curX.toFixed(1)}" y2="${H}" stroke="#e2be63" stroke-width="2.2" />
+    <line x1="0" y1="${yFor(50).toFixed(1)}" x2="${W}" y2="${yFor(50).toFixed(1)}" stroke="${gridStroke}" stroke-dasharray="4 4" />
+    <polyline fill="none" stroke="${fireStroke}" stroke-width="2.2" points="${firePts}" />
+    <polyline fill="none" stroke="${frostStroke}" stroke-width="2.2" points="${frostPts}" />
+    <line x1="${curX.toFixed(1)}" y1="0" x2="${curX.toFixed(1)}" y2="${H}" stroke="${cursorStroke}" stroke-width="2.2" />
   `;
 
   if (axisEl) {
@@ -1112,9 +1208,18 @@ function renderZoneCompareChart(zone, payload) {
   const svg = document.getElementById('zone-compare-svg');
   if (!svg || !zone || !payload) return;
 
+  const isLight = STATE.theme === 'light';
+  const zeroStroke = isLight ? 'rgba(2,132,199,0.34)' : 'rgba(56,189,248,0.28)';
+  const labelMuted = isLight ? '#52525b' : '#7c7c88';
+  const t3Color = isLight ? '#0284c7' : '#38bdf8';
+  const tgColor = isLight ? '#71717a' : '#64748b';
+  const w3Color = isLight ? '#d63b42' : '#f87171';
+  const wgColor = isLight ? '#9c7112' : '#e2be63';
+  const curColor = isLight ? '#09090b' : '#e2be63';
+
   const s = zone.series;
   const n = s.t_3km.length;
-  const W = 360, H = 116;
+  const W = 360, H = 112;
   const padL = 28, padR = 26, padT = 8, padB = 18;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
@@ -1133,18 +1238,18 @@ function renderZoneCompareChart(zone, payload) {
   const curX = x(STATE.hourIdx);
 
   svg.innerHTML = `
-    <line x1="${padL}" y1="${yZero.toFixed(1)}" x2="${W - padR}" y2="${yZero.toFixed(1)}" stroke="rgba(56,189,248,0.28)" stroke-dasharray="3 3" />
-    <text x="${padL - 4}" y="${yZero.toFixed(1)}" text-anchor="end" font-size="8" fill="#38bdf8" font-family="JetBrains Mono,monospace" dominant-baseline="middle">0°</text>
-    <text x="${padL - 4}" y="${padT + 4}" text-anchor="end" font-size="8" fill="#7c7c88" font-family="JetBrains Mono,monospace">${tMax}°</text>
-    <text x="${padL - 4}" y="${H - padB}" text-anchor="end" font-size="8" fill="#7c7c88" font-family="JetBrains Mono,monospace">${tMin}°</text>
-    <text x="${W - padR + 4}" y="${padT + 4}" font-size="8" fill="#f87171" font-family="JetBrains Mono,monospace">${wMax}m</text>
-    <path d="${pathOf(s.t_gfs, yT)}" fill="none" stroke="#64748b" stroke-width="1.3" stroke-dasharray="3 3" />
-    <path d="${pathOf(s.t_3km, yT)}" fill="none" stroke="#38bdf8" stroke-width="2" />
-    <path d="${pathOf(s.wind_gfs, yW)}" fill="none" stroke="#e2be63" stroke-width="1.2" stroke-dasharray="2 2" opacity="0.7" />
-    <path d="${pathOf(s.wind_3km, yW)}" fill="none" stroke="#f87171" stroke-width="1.8" />
-    <line x1="${curX.toFixed(1)}" y1="${padT}" x2="${curX.toFixed(1)}" y2="${H - padB}" stroke="#e2be63" stroke-width="1.5" />
-    <text x="${padL}" y="${H - 4}" font-size="8" fill="#7c7c88" font-family="JetBrains Mono,monospace">${payload.times[0].lima_label}</text>
-    <text x="${W - padR}" y="${H - 4}" text-anchor="end" font-size="8" fill="#7c7c88" font-family="JetBrains Mono,monospace">${payload.times[n - 1].lima_label}</text>
+    <line x1="${padL}" y1="${yZero.toFixed(1)}" x2="${W - padR}" y2="${yZero.toFixed(1)}" stroke="${zeroStroke}" stroke-dasharray="3 3" />
+    <text x="${padL - 4}" y="${yZero.toFixed(1)}" text-anchor="end" font-size="8" fill="${t3Color}" font-family="JetBrains Mono,monospace" dominant-baseline="middle">0°</text>
+    <text x="${padL - 4}" y="${padT + 4}" text-anchor="end" font-size="8" fill="${labelMuted}" font-family="JetBrains Mono,monospace">${tMax}°</text>
+    <text x="${padL - 4}" y="${H - padB}" text-anchor="end" font-size="8" fill="${labelMuted}" font-family="JetBrains Mono,monospace">${tMin}°</text>
+    <text x="${W - padR + 4}" y="${padT + 4}" font-size="8" fill="${w3Color}" font-family="JetBrains Mono,monospace">${wMax}m</text>
+    <path d="${pathOf(s.t_gfs, yT)}" fill="none" stroke="${tgColor}" stroke-width="1.3" stroke-dasharray="3 3" />
+    <path d="${pathOf(s.t_3km, yT)}" fill="none" stroke="${t3Color}" stroke-width="2" />
+    <path d="${pathOf(s.wind_gfs, yW)}" fill="none" stroke="${wgColor}" stroke-width="1.2" stroke-dasharray="2 2" opacity="0.78" />
+    <path d="${pathOf(s.wind_3km, yW)}" fill="none" stroke="${w3Color}" stroke-width="1.8" />
+    <line x1="${curX.toFixed(1)}" y1="${padT}" x2="${curX.toFixed(1)}" y2="${H - padB}" stroke="${curColor}" stroke-width="1.5" />
+    <text x="${padL}" y="${H - 4}" font-size="8" fill="${labelMuted}" font-family="JetBrains Mono,monospace">${payload.times[0].lima_label}</text>
+    <text x="${W - padR}" y="${H - 4}" text-anchor="end" font-size="8" fill="${labelMuted}" font-family="JetBrains Mono,monospace">${payload.times[n - 1].lima_label}</text>
   `;
 }
 
@@ -1153,12 +1258,17 @@ function renderZoneList() {
   if (!container || !STATE.payload) return;
 
   let zones = STATE.payload.zones.slice();
+  if (STATE.searchQuery) {
+    const q = STATE.searchQuery.toLowerCase();
+    zones = zones.filter((z) =>
+      z.name.toLowerCase().includes(q) || (z.province && z.province.toLowerCase().includes(q))
+    );
+  }
   if (STATE.filter === 'fire') zones.sort((a, b) => b.fire_peak - a.fire_peak);
   else if (STATE.filter === 'frost') zones.sort((a, b) => b.frost_peak - a.frost_peak);
-  else if (STATE.filter === 'false_alarm') zones = zones.filter((z) => z.gfs_false_frost_hrs > 0).sort((a, b) => b.gfs_false_frost_hrs - a.gfs_false_frost_hrs);
-
-  const countEl = document.getElementById('zone-count-label');
-  if (countEl) countEl.textContent = String(zones.length);
+  else if (STATE.filter === 'false_alarm') {
+    zones = zones.filter((z) => z.gfs_false_frost_hrs > 0).sort((a, b) => b.gfs_false_frost_hrs - a.gfs_false_frost_hrs);
+  }
 
   container.innerHTML = zones.map((z) => {
     const sel = z.id === STATE.selectedZoneId ? ' selected' : '';
@@ -1166,7 +1276,7 @@ function renderZoneList() {
     const score = isFire ? z.fire_peak : z.frost_peak;
     const scoreCls = isFire ? 'crimson' : 'sky';
     const subTag = STATE.filter === 'false_alarm'
-      ? `${z.gfs_false_frost_hrs}h falsas GFS`
+      ? `${z.gfs_false_frost_hrs} h falsas descartadas`
       : `${Math.round(z.dem_m)} m · ${z.fire_spread_dir} ${z.wind_max_3km_ms.toFixed(0)} m/s`;
     return `
       <button type="button" class="zone-row${sel}" data-zone-id="${z.id}">
@@ -1191,14 +1301,13 @@ function renderZoneList() {
 function renderAuditTab(payload) {
   const cf = payload.counterfactual;
   document.getElementById('kpi-wind-omission').textContent = `${cf.wind8_omission_pct_gfs}%`;
-  document.getElementById('kpi-wind-sub').textContent = `Máx 3 km ${cf.max_wind_3km_ms} vs GFS ${cf.max_wind_gfs_ms} m/s`;
+  document.getElementById('kpi-wind-sub').textContent = `${cf.max_wind_3km_ms} vs ${cf.max_wind_gfs_ms} m/s`;
   document.getElementById('kpi-fire-omission').textContent = `${cf.fire_omission_pct_gfs}%`;
   document.getElementById('kpi-fire-sub').textContent = `${cf.fire_px_hours_3km} vs ${cf.fire_px_hours_gfs} px-h`;
   document.getElementById('kpi-false-alarms').textContent = cf.frost_false_alarms_eliminated.toLocaleString('en-US');
   document.getElementById('kpi-delta-t').textContent = `±${cf.max_abs_delta_t_c}°`;
-  document.getElementById('kpi-delta-sub').textContent = `P95: ±${cf.p95_abs_delta_t_c} °C`;
+  document.getElementById('kpi-delta-sub').textContent = `P95 ±${cf.p95_abs_delta_t_c} °C`;
 
-  // Top 6 mayores brechas GFS vs 3 km (clic enfoca la cámara 3D)
   const listEl = document.getElementById('audit-blindspot-list');
   if (!listEl) return;
   const ranked = payload.zones
@@ -1214,11 +1323,11 @@ function renderAuditTab(payload) {
   listEl.innerHTML = ranked.map(({ z, fireGap, falseHrs }) => {
     const isFalse = falseHrs >= 6 && falseHrs * 2.5 > fireGap;
     const badge = isFalse
-      ? `<span class="bs-delta sky">−${falseHrs}h falsas</span>`
-      : `<span class="bs-delta crimson">+${Math.max(0, fireGap).toFixed(0)} IFIA</span>`;
+      ? `<span class="bs-delta sky">−${falseHrs} h</span>`
+      : `<span class="bs-delta crimson">+${Math.max(0, fireGap).toFixed(0)} pts</span>`;
     const detail = isFalse
-      ? `3 km T mín ${z.t_min_3km}°C vs GFS ${z.t_min_gfs}°C`
-      : `3 km IFIA ${z.fire_peak.toFixed(0)} vs GFS ${z.fire_peak_gfs.toFixed(0)} · V ${z.wind_max_3km_ms} m/s`;
+      ? `Mínima ${z.t_min_3km}° vs ${z.t_min_gfs}°C`
+      : `Fuego ${z.fire_peak.toFixed(0)} vs ${z.fire_peak_gfs.toFixed(0)} · ${z.wind_max_3km_ms} m/s`;
     return `
       <button type="button" class="bs-row" data-zone-id="${z.id}">
         <div>
@@ -1233,7 +1342,7 @@ function renderAuditTab(payload) {
   listEl.querySelectorAll('.bs-row').forEach((btn) => {
     btn.addEventListener('click', () => {
       selectZone(btn.dataset.zoneId, true);
-      setActiveTab('zones');
+      setActiveTab('sectors');
     });
   });
 }
@@ -1250,7 +1359,7 @@ function renderMatrixTable(payload) {
         <td><strong>${z.name}</strong></td>
         <td class="mono">${Math.round(z.dem_m).toLocaleString('en-US')} m</td>
         <td class="mono"><span class="${fCls}">${z.fire_peak.toFixed(1)}</span> / ${z.fire_peak_gfs.toFixed(1)}</td>
-        <td class="mono">${z.wind_max_3km_ms.toFixed(1)} m/s → ${z.fire_spread_dir}</td>
+        <td class="mono">${z.wind_max_3km_ms.toFixed(1)} m/s ${z.fire_spread_dir}</td>
         <td class="mono ${hCls}">${z.frost_peak.toFixed(1)}</td>
         <td class="mono">${z.t_min_3km.toFixed(1)}° / ${z.t_min_gfs.toFixed(1)}°C</td>
         <td class="mono">${z.gfs_false_frost_hrs > 0 ? `${z.gfs_false_frost_hrs} h` : '—'}</td>
@@ -1262,7 +1371,7 @@ function renderMatrixTable(payload) {
   tbody.querySelectorAll('tr').forEach((tr) => {
     tr.addEventListener('click', () => {
       selectZone(tr.dataset.zoneId, true);
-      setActiveTab('zones');
+      setActiveTab('sectors');
       scrollToTarget('#visor');
     });
   });
@@ -1274,6 +1383,9 @@ function selectZone(zoneId, flyCamera = false) {
   if (!z) return;
   STATE.selectedZoneId = z.id;
 
+  const simTag = document.getElementById('sim-active-sector-tag');
+  if (simTag) simTag.textContent = z.name.replace('PNH · ', '');
+
   document.getElementById('zd-name').textContent = z.name;
   document.getElementById('zd-elev').textContent = `${Math.round(z.dem_m).toLocaleString('en-US')} m`;
   document.getElementById('zd-meta').textContent = `${z.province} · ${z.sector_type}`;
@@ -1281,7 +1393,7 @@ function selectZone(zoneId, flyCamera = false) {
   const fireEl = document.getElementById('zd-fire');
   fireEl.textContent = `${z.fire_peak.toFixed(1)}`;
   fireEl.className = `kq-v mono ${z.fire_peak >= 55 ? 'crimson' : (z.fire_peak >= 35 ? 'gold' : '')}`;
-  document.getElementById('zd-fire-sub').textContent = `${z.fire_peak_lima} · GFS ${z.fire_peak_gfs.toFixed(0)}`;
+  document.getElementById('zd-fire-sub').textContent = `${z.fire_peak_lima} · global ${z.fire_peak_gfs.toFixed(0)}`;
 
   const frostEl = document.getElementById('zd-frost');
   frostEl.textContent = `${z.frost_peak.toFixed(1)}`;
@@ -1289,19 +1401,16 @@ function selectZone(zoneId, flyCamera = false) {
   document.getElementById('zd-frost-sub').textContent = `${z.frost_type.split(' ')[0]} · ${z.frost_peak_lima}`;
 
   document.getElementById('zd-tmin').textContent = `${z.t_min_3km.toFixed(1)}°C`;
-  document.getElementById('zd-tmin-sub').textContent = `GFS ${z.t_min_gfs.toFixed(1)}° · WC ${z.wc_min_3km.toFixed(1)}°`;
+  document.getElementById('zd-tmin-sub').textContent = `Global ${z.t_min_gfs.toFixed(1)}° · ST ${z.wc_min_3km.toFixed(1)}°`;
 
   document.getElementById('zd-wind').textContent = `${z.wind_max_3km_ms.toFixed(1)} m/s`;
-  document.getElementById('zd-wind-sub').textContent = `→ ${z.fire_spread_dir} · RH ${z.rh_min_3km.toFixed(0)}% · GFS ${z.wind_max_gfs_ms.toFixed(1)}`;
+  document.getElementById('zd-wind-sub').textContent = `${z.fire_spread_dir} · HR ${z.rh_min_3km.toFixed(0)}%`;
 
   document.getElementById('zd-base').textContent = `${z.nearest_base.name} (${z.nearest_base.distance_km} km)`;
 
   renderZoneCompareChart(z, STATE.payload);
   renderZoneList();
   renderMatrixTable(STATE.payload);
-  if (STATE.activeTab === 'quechua') {
-    loadBilingualAlert(z.id);
-  }
 
   if (twin3D) {
     twin3D.selectedZoneId = z.id;
@@ -1326,7 +1435,7 @@ function setHour(idx) {
 
   document.getElementById('hud-lima-time').textContent = `${t.lima_label} PET`;
   const regEl = document.getElementById('hud-regime');
-  const regShort = t.regime.includes('Incendios') ? 'TARDE SECA · IFIA' : (t.regime.includes('Heladas') ? 'MADRUGADA · IHA' : 'TRANSICIÓN');
+  const regShort = t.regime.includes('Incendios') ? 'TARDE SECA' : (t.regime.includes('Heladas') ? 'MADRUGADA' : 'TRANSICIÓN');
   regEl.textContent = regShort;
   regEl.className = `hud-regime ${t.regime.includes('Incendios') ? 'is-fire' : (t.regime.includes('Heladas') ? 'is-frost' : '')}`;
 
@@ -1336,8 +1445,8 @@ function setHour(idx) {
   if (statsEl) {
     statsEl.innerHTML =
       `<span>T ${s.t_min_c.toFixed(1)}° / ${s.t_max_c.toFixed(1)}°</span>` +
-      `<span>RH mín ${s.rh_min.toFixed(0)}%</span>` +
-      `<span>V máx ${s.wind_max.toFixed(1)} m/s</span>`;
+      `<span>HR ${s.rh_min.toFixed(0)}%</span>` +
+      `<span>V ${s.wind_max.toFixed(1)} m/s</span>`;
   }
 
   renderDualSparkline(STATE.payload);
@@ -1346,7 +1455,7 @@ function setHour(idx) {
   if (twin3D) twin3D.updateField(STATE.payload, STATE.hourIdx, STATE.layer, STATE.source);
 }
 
-// ── Simulador Interactivo 3D de Propagación de Incendio (+1h / +3h / +6h) ──
+// ── Simulador Interactivo 3D (+1h / +3h / +6h) ─────────────────────────────
 function setSimPickingMode(enabled) {
   STATE.simPickingMode = Boolean(enabled);
   const btn = document.getElementById('btn-fire-sim-mode');
@@ -1380,68 +1489,60 @@ async function runWildfireSimulation(row, col, hourIdx) {
     STATE.simulation = sim;
     setSimPickingMode(false);
 
-    // Pinta resultados compactos
-    document.getElementById('sim-zone-name').textContent = `${sim.ignition.nearest_zone} (${sim.ignition.dem_m} m)`;
-    document.getElementById('sim-ha-3km').textContent = `${sim.horizons.h6.model_3km.est_hectares.toLocaleString('en-US')} ha`;
-    document.getElementById('sim-ha-gfs').textContent = `${sim.horizons.h6.gfs_27km.est_hectares.toLocaleString('en-US')} ha`;
-    document.getElementById('sim-eta').textContent = `${sim.dispatch.eta_min} min`;
+    const h1m = sim.horizons.h1.model_3km.est_hectares.toLocaleString('en-US');
+    const h1g = sim.horizons.h1.gfs_27km.est_hectares.toLocaleString('en-US');
+    const h3m = sim.horizons.h3.model_3km.est_hectares.toLocaleString('en-US');
+    const h3g = sim.horizons.h3.gfs_27km.est_hectares.toLocaleString('en-US');
+    const h6m = sim.horizons.h6.model_3km.est_hectares.toLocaleString('en-US');
+    const h6g = sim.horizons.h6.gfs_27km.est_hectares.toLocaleString('en-US');
     const baseName = sim.dispatch.base ? `${sim.dispatch.base.name} (${sim.dispatch.distance_km} km)` : 'COER Áncash';
+
+    // Tarjeta compacta sobre visor 3D
+    document.getElementById('sim-zone-name').textContent = `${sim.ignition.nearest_zone} (${sim.ignition.dem_m} m)`;
+    document.getElementById('sim-ha-3km').textContent = `${h6m} ha`;
+    document.getElementById('sim-ha-gfs').textContent = `${h6g} ha`;
+    document.getElementById('sim-eta').textContent = `${sim.dispatch.eta_min} min`;
     document.getElementById('sim-dispatch-line').innerHTML =
       `<span class="sim-footer-row">Base: ${baseName}</span>` +
-      `<span class="sim-footer-row">Rumbo → <strong class="gold">${sim.ignition.spread_dir}</strong> (${sim.ignition.wind_ms} m/s) · +1h/+3h/+6h</span>`;
+      `<span class="sim-footer-row">Rumbo ${sim.ignition.spread_dir} · ${sim.ignition.wind_ms} m/s</span>`;
     document.getElementById('sim-result-card').classList.remove('hidden');
+
+    // Panel dedicado de Sección 2 · Simulador
+    document.getElementById('sim-panel-empty')?.classList.add('hidden');
+    document.getElementById('sim-panel-results')?.classList.remove('hidden');
+    document.getElementById('sim-tab-place').textContent = sim.ignition.nearest_zone;
+    document.getElementById('sim-tab-meta').textContent = `${sim.ignition.dem_m} m · Celda (${sim.ignition.row}, ${sim.ignition.col})`;
+    document.getElementById('sim-h1-3km').textContent = `${h1m} ha`;
+    document.getElementById('sim-h1-gfs').textContent = `${h1g} ha`;
+    document.getElementById('sim-h3-3km').textContent = `${h3m} ha`;
+    document.getElementById('sim-h3-gfs').textContent = `${h3g} ha`;
+    document.getElementById('sim-h6-3km').textContent = `${h6m} ha`;
+    document.getElementById('sim-h6-gfs').textContent = `${h6g} ha`;
+    document.getElementById('sim-tab-dir').textContent = sim.ignition.spread_dir;
+    document.getElementById('sim-tab-wind').textContent = `${sim.ignition.wind_ms} m/s`;
+    document.getElementById('sim-tab-eta').textContent = `${sim.dispatch.eta_min} min`;
+    document.getElementById('sim-tab-base').textContent = baseName;
+
+    setActiveTab('simulator');
 
     if (twin3D) {
       twin3D.updateOverlays();
       twin3D.renderSimulationMarkers(sim);
     }
   } catch (err) {
-    console.error('[KallpaCOER] Error en simulación de incendio:', err);
+    console.error('[KallpaCOER] Error en simulación:', err);
   }
 }
 
 function clearSimulation() {
   STATE.simulation = null;
-  document.getElementById('sim-result-card').classList.add('hidden');
+  document.getElementById('sim-result-card')?.classList.add('hidden');
+  document.getElementById('sim-panel-results')?.classList.add('hidden');
+  document.getElementById('sim-panel-empty')?.classList.remove('hidden');
   if (twin3D) {
     twin3D.updateOverlays();
     twin3D.renderSimulationMarkers(null);
   }
-}
-
-// ── Alerta Bilingüe Español + Quechua Ancashino + Voz ──────────────────────
-async function loadBilingualAlert(zoneId) {
-  try {
-    const params = new URLSearchParams({
-      zone_id: zoneId || '',
-      mode: STATE.mode,
-      hours: String(STATE.hours),
-    });
-    if (STATE.mode === 'historical') {
-      params.set('start_date', STATE.startDate);
-      params.set('end_date', STATE.endDate);
-    }
-    const res = await fetch(`/api/alert-bilingual?${params.toString()}`);
-    if (!res.ok) return;
-    const data = await res.json();
-    STATE.bilingualAlert = data;
-    document.getElementById('q-zone-title').textContent = data.zone_name;
-    document.getElementById('q-hazard-es').textContent = data.hazard_es;
-    document.getElementById('q-hazard-qu').textContent = data.hazard_qu;
-    document.getElementById('q-text-es').textContent = data.spanish;
-    document.getElementById('q-text-qu').textContent = data.quechua_ancash;
-  } catch (err) {
-    console.warn('[KallpaCOER] Error cargando alerta bilingüe:', err);
-  }
-}
-
-function speakBilingualAlert() {
-  if (!STATE.bilingualAlert || !('speechSynthesis' in window)) return;
-  window.speechSynthesis.cancel();
-  const utter = new SpeechSynthesisUtterance(STATE.bilingualAlert.voice_script);
-  utter.lang = 'es-PE';
-  utter.rate = 0.98;
-  window.speechSynthesis.speak(utter);
 }
 
 // ── Carga de Pronóstico ─────────────────────────────────────────────────────
@@ -1453,12 +1554,12 @@ async function loadForecast(mode) {
   if (overlay) overlay.classList.remove('hidden');
   if (sub) {
     sub.textContent = mode === 'historical'
-      ? 'Cargando 24–25 Jun 2024 (estación seca) + models/modelo.pt…'
-      : 'Consultando Open-Meteo GFS + downscaling 3 km…';
+      ? 'Cargando episodio 24–25 Jun 2024…'
+      : 'Consultando Open-Meteo GFS…';
   }
 
-  document.getElementById('btn-mode-live').classList.toggle('active', mode === 'live');
-  document.getElementById('btn-mode-hist').classList.toggle('active', mode === 'historical');
+  document.getElementById('btn-mode-live')?.classList.toggle('active', mode === 'live');
+  document.getElementById('btn-mode-hist')?.classList.toggle('active', mode === 'historical');
 
   const params = new URLSearchParams({ mode, hours: String(STATE.hours) });
   if (mode === 'historical') {
@@ -1466,12 +1567,13 @@ async function loadForecast(mode) {
     params.set('end_date', STATE.endDate);
   }
 
-  // Actualiza links de exportación TXT, CSV y GeoJSON
   const qStr = params.toString();
-  document.getElementById('btn-download-bulletin').href = `/api/bulletin?${qStr}`;
-  document.getElementById('exp-txt').href = `/api/bulletin?${qStr}`;
-  document.getElementById('exp-csv').href = `/api/export?format=csv&${qStr}`;
-  document.getElementById('exp-geojson').href = `/api/export?format=geojson&${qStr}`;
+  const expTxt = document.getElementById('exp-txt');
+  const expCsv = document.getElementById('exp-csv');
+  const expGeo = document.getElementById('exp-geojson');
+  if (expTxt) expTxt.href = `/api/bulletin?${qStr}`;
+  if (expCsv) expCsv.href = `/api/export?format=csv&${qStr}`;
+  if (expGeo) expGeo.href = `/api/export?format=geojson&${qStr}`;
 
   try {
     const res = await fetch(`/api/forecast?${qStr}`);
@@ -1479,14 +1581,15 @@ async function loadForecast(mode) {
     const payload = await res.json();
     STATE.payload = payload;
 
-    const archShort = (payload.model.architecture || 'AndesResUNetFiLM').split(' ')[0];
-    document.getElementById('meta-model-arch').textContent = archShort;
-    document.getElementById('meta-gfs-source').textContent = payload.gfs_source || 'Open-Meteo GFS';
-    document.getElementById('meta-latency').textContent = `${payload.model.inference_24h_ms} ms`;
-    document.getElementById('meta-val-score').textContent =
-      payload.model.val_score ? `Score ${Number(payload.model.val_score).toFixed(3)}` : `${payload.model.weights_mb} MB`;
-    document.getElementById('meta-period').textContent =
-      `${payload.times[0].lima_label} → ${payload.times[payload.times.length - 1].lima_label}`;
+    const srcEl = document.getElementById('meta-gfs-source');
+    if (srcEl) {
+      const archShort = (payload.model.architecture || 'AndesResUNetFiLM').split(' ')[0];
+      srcEl.textContent = `${payload.gfs_source || 'Open-Meteo GFS'} · ${archShort} (${payload.model.inference_24h_ms} ms)`;
+    }
+    const perEl = document.getElementById('meta-period');
+    if (perEl) {
+      perEl.textContent = `${payload.times[0].lima_label} → ${payload.times[payload.times.length - 1].lima_label}`;
+    }
 
     if (!twin3D) {
       twin3D = new CordilleraTwin3D(
@@ -1496,8 +1599,8 @@ async function loadForecast(mode) {
       twin3D.animate();
     }
     twin3D.buildTerrain(payload.grid, payload.zones, payload.bases);
+    twin3D.setTheme(STATE.theme);
 
-    // Arranca en la hora pico de incendio para impacto visual inmediato
     let bestHour = 0, bestScore = -1;
     payload.hourly_summary.forEach((s, i) => {
       const sc = Math.max(s.fire_p95, s.frost_p95);
@@ -1509,7 +1612,6 @@ async function loadForecast(mode) {
     updateLegend(STATE.layer, STATE.source);
     selectZone(payload.zones[0].id, false);
     setHour(bestHour);
-    loadBilingualAlert(payload.zones[0].id);
   } catch (err) {
     console.error('[KallpaCOER] Error cargando pronóstico:', err);
     if (sub) sub.textContent = `Error: ${err.message}`;
@@ -1518,7 +1620,7 @@ async function loadForecast(mode) {
   }
 }
 
-// ── Copiloto Operativo ──────────────────────────────────────────────────────
+// ── Asistente Operativo ─────────────────────────────────────────────────────
 function appendCopilotMsg(role, text, tools = null, engine = null) {
   const log = document.getElementById('copilot-log');
   if (!log) return;
@@ -1554,10 +1656,11 @@ async function askCopilot(question) {
       }),
     });
     const data = await res.json();
-    document.getElementById('copilot-engine').textContent = (data.engine || '3 KM LOCAL').toUpperCase();
+    const engEl = document.getElementById('copilot-engine');
+    if (engEl) engEl.textContent = (data.engine || 'LOCAL').toUpperCase();
     appendCopilotMsg('assistant', data.answer || 'Sin respuesta.', data.tools_used, data.engine);
   } catch (err) {
-    appendCopilotMsg('assistant', `Error consultando copiloto: ${err.message}`);
+    appendCopilotMsg('assistant', `Error consultando asistente: ${err.message}`);
   }
 }
 
@@ -1598,8 +1701,9 @@ function initScroll() {
 
 // ── Vinculación de Eventos ──────────────────────────────────────────────────
 function bindUI() {
-  document.getElementById('btn-mode-live').addEventListener('click', () => loadForecast('live'));
-  document.getElementById('btn-mode-hist').addEventListener('click', () => loadForecast('historical'));
+  document.getElementById('btn-mode-live')?.addEventListener('click', () => loadForecast('live'));
+  document.getElementById('btn-mode-hist')?.addEventListener('click', () => loadForecast('historical'));
+  document.getElementById('btn-theme-toggle')?.addEventListener('click', toggleThemeWithTransition);
 
   // Capas y comparador
   document.querySelectorAll('.layer-btn').forEach((btn) => {
@@ -1620,21 +1724,23 @@ function bindUI() {
     });
   });
 
-  // Tabs del inspector
+  // 4 Secciones del panel
   document.querySelectorAll('.itab').forEach((btn) => {
     btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
   });
 
-  document.getElementById('btn-open-quechua').addEventListener('click', () => {
-    setActiveTab('quechua');
+  // Buscador rápido de lugares
+  document.getElementById('sector-search')?.addEventListener('input', (e) => {
+    STATE.searchQuery = e.target.value.trim();
+    renderZoneList();
   });
 
-  // Simulador de propagación de incendios
-  document.getElementById('btn-fire-sim-mode').addEventListener('click', () => {
+  // Simulador
+  document.getElementById('btn-fire-sim-mode')?.addEventListener('click', () => {
     setSimPickingMode(!STATE.simPickingMode);
   });
 
-  document.getElementById('btn-sim-selected').addEventListener('click', () => {
+  document.getElementById('btn-sim-selected')?.addEventListener('click', () => {
     if (!STATE.payload) return;
     const z = STATE.payload.zones.find((item) => item.id === STATE.selectedZoneId) || STATE.payload.zones[0];
     if (!z) return;
@@ -1642,7 +1748,8 @@ function bindUI() {
     runWildfireSimulation(z.row, z.col, z.fire_peak_hour_idx);
   });
 
-  document.getElementById('btn-sim-clear').addEventListener('click', clearSimulation);
+  document.getElementById('btn-sim-clear')?.addEventListener('click', clearSimulation);
+  document.getElementById('btn-sim-clear-tab')?.addEventListener('click', clearSimulation);
 
   // Filtros de lista
   document.querySelectorAll('.filter-btn').forEach((btn) => {
@@ -1654,37 +1761,37 @@ function bindUI() {
   });
 
   // HUD 3D superior derecho
-  document.getElementById('btn-toggle-wind').addEventListener('click', (e) => {
+  document.getElementById('btn-toggle-wind')?.addEventListener('click', (e) => {
     STATE.showWind = !STATE.showWind;
     e.currentTarget.classList.toggle('active', STATE.showWind);
     if (twin3D) twin3D.setWindVisible(STATE.showWind);
   });
 
-  document.getElementById('btn-toggle-pins').addEventListener('click', (e) => {
+  document.getElementById('btn-toggle-pins')?.addEventListener('click', (e) => {
     STATE.showPins = !STATE.showPins;
     e.currentTarget.classList.toggle('active', STATE.showPins);
     if (twin3D) twin3D.setPinsVisible(STATE.showPins);
   });
 
-  document.getElementById('btn-reset-cam').addEventListener('click', () => {
+  document.getElementById('btn-reset-cam')?.addEventListener('click', () => {
     if (twin3D) twin3D.resetCamera();
   });
 
   // Popover de Umbrales dinámicos
   const threshBtn = document.getElementById('btn-toggle-thresholds');
   const threshPop = document.getElementById('threshold-popover');
-  threshBtn.addEventListener('click', () => {
+  threshBtn?.addEventListener('click', () => {
     const open = threshPop.classList.toggle('hidden') === false;
     threshBtn.classList.toggle('active', open);
     threshBtn.setAttribute('aria-expanded', String(open));
   });
 
-  document.getElementById('chk-thresh-active').addEventListener('change', (e) => {
+  document.getElementById('chk-thresh-active')?.addEventListener('change', (e) => {
     STATE.threshHighlight = e.target.checked;
     if (twin3D) twin3D.updateOverlays();
   });
 
-  document.getElementById('slider-frost-thresh').addEventListener('input', (e) => {
+  document.getElementById('slider-frost-thresh')?.addEventListener('input', (e) => {
     STATE.frostThreshC = parseFloat(e.target.value);
     document.getElementById('val-frost-thresh').textContent = `≤ ${STATE.frostThreshC.toFixed(1)} °C`;
     STATE.threshHighlight = true;
@@ -1692,7 +1799,7 @@ function bindUI() {
     if (twin3D) twin3D.updateOverlays();
   });
 
-  document.getElementById('slider-wind-thresh').addEventListener('input', (e) => {
+  document.getElementById('slider-wind-thresh')?.addEventListener('input', (e) => {
     STATE.windThreshMs = parseFloat(e.target.value);
     document.getElementById('val-wind-thresh').textContent = `≥ ${STATE.windThreshMs.toFixed(1)} m/s`;
     STATE.threshHighlight = true;
@@ -1701,11 +1808,11 @@ function bindUI() {
   });
 
   // Línea temporal 48 h
-  document.getElementById('hour-slider').addEventListener('input', (e) => {
+  document.getElementById('hour-slider')?.addEventListener('input', (e) => {
     setHour(parseInt(e.target.value, 10));
   });
 
-  document.getElementById('btn-play').addEventListener('click', (e) => {
+  document.getElementById('btn-play')?.addEventListener('click', (e) => {
     STATE.playing = !STATE.playing;
     e.currentTarget.textContent = STATE.playing ? '❚❚' : '▶';
     if (STATE.playing) {
@@ -1718,7 +1825,7 @@ function bindUI() {
     }
   });
 
-  document.getElementById('btn-jump-fire').addEventListener('click', () => {
+  document.getElementById('btn-jump-fire')?.addEventListener('click', () => {
     if (!STATE.payload) return;
     let best = 0, val = -1;
     STATE.payload.hourly_summary.forEach((s, i) => {
@@ -1727,7 +1834,7 @@ function bindUI() {
     setHour(best);
   });
 
-  document.getElementById('btn-jump-frost').addEventListener('click', () => {
+  document.getElementById('btn-jump-frost')?.addEventListener('click', () => {
     if (!STATE.payload) return;
     let best = 0, val = -1;
     STATE.payload.hourly_summary.forEach((s, i) => {
@@ -1736,12 +1843,12 @@ function bindUI() {
     setHour(best);
   });
 
-  // Copiloto
+  // Asistente
   document.querySelectorAll('.preset-btn').forEach((btn) => {
     btn.addEventListener('click', () => askCopilot(btn.dataset.q));
   });
 
-  document.getElementById('copilot-form').addEventListener('submit', (e) => {
+  document.getElementById('copilot-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
     const inp = document.getElementById('copilot-input');
     const q = inp.value.trim();
@@ -1749,24 +1856,10 @@ function bindUI() {
     inp.value = '';
     askCopilot(q);
   });
-
-  // Quechua Audio y Copiar
-  document.getElementById('btn-speak-alert').addEventListener('click', speakBilingualAlert);
-  document.getElementById('btn-copy-whatsapp').addEventListener('click', async (e) => {
-    if (!STATE.bilingualAlert) return;
-    try {
-      await navigator.clipboard.writeText(STATE.bilingualAlert.whatsapp_text);
-      const btn = e.currentTarget;
-      const old = btn.textContent;
-      btn.textContent = 'Copiado ✓';
-      setTimeout(() => { btn.textContent = old; }, 1600);
-    } catch {
-      // Clipboard no disponible en contexto sin foco
-    }
-  });
 }
 
 // ── Arranque ────────────────────────────────────────────────────────────────
+applyTheme(STATE.theme, false);
 initScroll();
 bindUI();
 loadForecast('historical');

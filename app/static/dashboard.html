@@ -1,13 +1,23 @@
 <!DOCTYPE html>
-<html lang="es" class="dark">
+<html lang="es" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KallpaCOER 3D — Centro de Mando Operativo · Cordillera Blanca (3 km)</title>
+  <title>KallpaCOER 3D — Laboratorio Climático · Cordillera Blanca</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('kallpacoer-theme');
+        var theme = saved === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+        document.documentElement.classList.toggle('dark', theme === 'dark');
+      } catch (e) {}
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
   <script type="importmap">
@@ -19,78 +29,65 @@
     }
   </script>
   <link rel="stylesheet" href="/static/vendor/lenis.css" />
-  <link rel="stylesheet" href="/static/styles.css?v=20261208c" />
+  <link rel="stylesheet" href="/static/styles.css?v=20261209a" />
 </head>
 <body>
   <div class="scroll-progress-bar" aria-hidden="true"></div>
 
-  <!-- Cabecera Ejecutiva Compacta (56px, inspiración Executive Obsidian something-about) -->
+  <!-- Cabecera Compacta (54px, estilo Neo-Brutalist Crisp Paper / Executive Obsidian) -->
   <header class="topbar">
     <div class="topbar-left">
       <a href="#visor" class="brand-lockup" data-scroll-target="#visor">
-        <span class="brand-name">KALLPACOER</span>
-        <span class="brand-tag mono">3 KM</span>
+        <span class="brand-pip" aria-hidden="true"></span>
+        <span class="brand-name">KALLPACOER<span class="brand-dot">.</span></span>
+        <span class="brutal-kbd">3 KM</span>
       </a>
-      <span class="topbar-sep" aria-hidden="true"></span>
-      <div class="topbar-telemetry mono" aria-label="Telemetría del modelo activo">
-        <span id="meta-model-arch">AndesResUNetFiLM</span>
-        <span class="dot-sep">·</span>
-        <span id="meta-latency">— ms</span>
-        <span class="dot-sep">·</span>
-        <span id="meta-val-score">—</span>
-      </div>
     </div>
 
     <div class="topbar-center">
-      <div class="mode-switch" role="group" aria-label="Fuente temporal del pronóstico">
-        <button id="btn-mode-live" class="mode-btn active" type="button">En vivo · 48h</button>
-        <button id="btn-mode-hist" class="mode-btn" type="button" title="Evento real estación seca: 24–25 Jun 2024">24–25 Jun 2024</button>
+      <div class="mode-switch" role="group" aria-label="Fuente temporal">
+        <button id="btn-mode-live" class="mode-btn" type="button">En vivo</button>
+        <button id="btn-mode-hist" class="mode-btn active" type="button" title="Episodio real: 24–25 Jun 2024">24–25 Jun</button>
       </div>
     </div>
 
     <div class="topbar-right">
-      <button id="btn-fire-sim-mode" class="cmd-btn cmd-btn--crimson" type="button" aria-pressed="false" title="Haz clic en cualquier punto del relieve 3D para simular propagación +1h/+3h/+6h">
-        <span class="cmd-dot cmd-dot--crimson" aria-hidden="true"></span>
-        <span>Simular Fuego</span>
+      <button id="btn-theme-toggle" class="cmd-btn cmd-btn--theme" type="button" aria-label="Cambiar a modo oscuro" title="Alternar modo claro / oscuro">
+        <span id="theme-icon" class="theme-icon" aria-hidden="true">☾</span>
+        <span id="theme-label">Oscuro</span>
       </button>
-      <button id="btn-open-quechua" class="cmd-btn cmd-btn--gold" type="button" title="Alerta comunitaria Español + Quechua Ancashino">
-        <span>Quechua · Audio</span>
-      </button>
-      <a id="btn-download-bulletin" class="cmd-btn" href="/api/bulletin?mode=live&hours=48" download title="Descargar Boletín Oficial COER (.txt)">
-        <span>↓ Boletín</span>
-      </a>
-      <a href="/" class="cmd-btn cmd-btn--ghost" title="Volver a la presentación 3D">
-        <span>← 3D</span>
+      <a href="/" class="cmd-btn cmd-btn--ghost" title="Volver a la portada 3D">
+        <span>← Portada</span>
       </a>
     </div>
   </header>
 
-  <!-- Espacio Principal 100vh: Escenario 3D (Izquierda ~72%) + Panel Ejecutivo 4 Tabs (Derecha 396px) -->
+  <!-- Espacio Principal: Visor 3D (Izquierda) + Panel de 4 Secciones (Derecha) -->
   <main id="visor" class="command-deck">
     <!-- Columna 3D -->
-    <section class="stage-pane" aria-label="Gemelo Topográfico 3D de la Cordillera Blanca">
-      <!-- Barra única de capas + comparador 3 km / GFS 27 km / Δ (sin wrap) -->
+    <section class="stage-pane" aria-label="Visor Topográfico 3D de la Cordillera Blanca">
+      <!-- Barra de variables + comparador de resolución -->
       <div class="stage-bar">
-        <div class="layer-group" role="tablist" aria-label="Variable física 3 km">
+        <div class="layer-group" role="tablist" aria-label="Variable física">
           <button class="layer-btn active" data-layer="dual" type="button">Dual</button>
-          <button class="layer-btn" data-layer="fire" type="button">IFIA</button>
-          <button class="layer-btn" data-layer="frost" type="button">IHA</button>
+          <button class="layer-btn" data-layer="fire" type="button">Fuego</button>
+          <button class="layer-btn" data-layer="frost" type="button">Helada</button>
           <button class="layer-btn" data-layer="t_c" type="button">Temp</button>
           <button class="layer-btn" data-layer="wind" type="button">Viento</button>
-          <button class="layer-btn" data-layer="rh" type="button">RH %</button>
+          <button class="layer-btn" data-layer="rh" type="button">Humedad</button>
         </div>
 
         <div class="stage-bar-right">
           <span id="meta-period" class="period-stamp mono">—</span>
-          <div class="cmp-group" role="group" aria-label="Comparador de resolución">
-            <button class="cmp-btn active" data-source="model" type="button">3 km</button>
-            <button class="cmp-btn" data-source="gfs" type="button">GFS 27</button>
-            <button class="cmp-btn" data-source="delta" type="button">Brecha Δ</button>
+          <div class="cmp-group" role="group" aria-label="Resolución del campo">
+            <button class="cmp-btn active" data-source="model" type="button">Local</button>
+            <button class="cmp-btn" data-source="gfs" type="button">Global</button>
+            <button class="cmp-btn" data-source="delta" type="button">Brecha</button>
           </div>
         </div>
       </div>
 
-      <!-- Canvas WebGL 3D (bicúbico 140×70 + curvas 500 m + simulador fuego + arcos) -->
+      <!-- Canvas WebGL 3D -->
       <div id="viewport-3d" class="viewport-3d" data-lenis-prevent>
         <canvas id="terrain-canvas"></canvas>
         <div id="map-labels" class="map-labels" aria-hidden="true"></div>
@@ -98,167 +95,173 @@
         <!-- Overlay de carga inicial -->
         <div id="loading-overlay" class="loading-overlay">
           <div class="loading-box">
-            <span class="loading-title">DOWNSCALING 27 KM → 3 KM</span>
-            <span id="loading-sub" class="loading-sub mono">Cargando Open-Meteo GFS + models/modelo.pt…</span>
+            <span class="loading-title">CARGANDO RELIEVE 3 KM</span>
+            <span id="loading-sub" class="loading-sub mono">Sincronizando pronóstico y malla topográfica…</span>
           </div>
         </div>
 
-        <!-- HUD Superior Izquierdo: Reloj PET + Régimen (cero texto redundante) -->
+        <!-- HUD Superior Izquierdo: Reloj PET + Régimen -->
         <div class="hud-tl">
           <div class="hud-clock-row">
             <span id="hud-lima-time" class="hud-clock mono">--/-- --:00 PET</span>
             <span id="hud-regime" class="hud-regime">CARGANDO</span>
           </div>
           <div id="hud-spinup-warn" class="hud-spinup hidden mono">
-            00:00 UTC · SPIN-UP WRF (ver horas contiguas)
+            00:00 UTC · Reinicio WRF (revisar horas contiguas)
           </div>
           <div id="hud-sim-hint" class="hud-sim-hint hidden mono">
-            CLIC EN EL RELIEVE 3D PARA IGNICIÓN (+1h / +3h / +6h)
+            CLIC EN EL RELIEVE PARA MARCAR IGNICIÓN (+1H / +3H / +6H)
           </div>
         </div>
 
-        <!-- HUD Superior Derecho: Controles tácticos 3D + Popover Umbrales -->
+        <!-- HUD Superior Derecho: Controles tácticos 3D -->
         <div class="hud-tr">
           <button id="btn-toggle-wind" class="hud-btn active" type="button">Viento</button>
-          <button id="btn-toggle-pins" class="hud-btn active" type="button">Zonas</button>
+          <button id="btn-toggle-pins" class="hud-btn active" type="button">Etiquetas</button>
           <button id="btn-toggle-thresholds" class="hud-btn" type="button" aria-expanded="false">Umbrales</button>
-          <button id="btn-reset-cam" class="hud-btn" type="button">Reset</button>
+          <button id="btn-reset-cam" class="hud-btn" type="button">Centrar</button>
         </div>
 
-        <!-- Popover compacto de Umbrales Operativos (sensibilidad en vivo sobre la malla 3D) -->
-        <div id="threshold-popover" class="threshold-popover hidden" role="dialog" aria-label="Sensibilidad de umbrales operativos">
+        <!-- Popover de Umbrales Operativos -->
+        <div id="threshold-popover" class="threshold-popover hidden" role="dialog" aria-label="Sensibilidad de umbrales">
           <div class="tp-head">
             <span>UMBRALES EN VIVO</span>
             <label class="tp-toggle">
               <input id="chk-thresh-active" type="checkbox" />
-              <span>Resaltar 3D</span>
+              <span>Resaltar</span>
             </label>
           </div>
           <div class="tp-row">
             <div class="tp-label-line">
-              <span>Helada crítica</span>
+              <span>Helada</span>
               <strong id="val-frost-thresh" class="mono sky">≤ 0.5 °C</strong>
             </div>
             <input id="slider-frost-thresh" type="range" min="-4.0" max="4.0" step="0.5" value="0.5" />
           </div>
           <div class="tp-row">
             <div class="tp-label-line">
-              <span>Ráfaga crítica</span>
+              <span>Ráfaga</span>
               <strong id="val-wind-thresh" class="mono crimson">≥ 8.0 m/s</strong>
             </div>
             <input id="slider-wind-thresh" type="range" min="4.0" max="12.0" step="0.5" value="8.0" />
           </div>
           <div id="thresh-live-summary" class="tp-summary mono">
-            Celdas activas: — helada · — viento
+            Celdas: — helada · — ráfaga
           </div>
         </div>
 
-        <!-- Tarjeta Flotante Compacta del Simulador de Propagación 3D (+1h / +3h / +6h) -->
-        <div id="sim-result-card" class="sim-result-card hidden" role="region" aria-label="Resultado de simulación de propagación de incendio">
+        <!-- Tarjeta Flotante Compacta de Simulación Activa -->
+        <div id="sim-result-card" class="sim-result-card hidden" role="region" aria-label="Resumen de propagación">
           <div class="sim-card-head">
-            <span class="sim-card-title">PROPAGACIÓN +6H · <strong id="sim-zone-name">—</strong></span>
+            <span class="sim-card-title">FRENTE +6H · <strong id="sim-zone-name">—</strong></span>
             <button id="btn-sim-clear" class="sim-close" type="button" aria-label="Cerrar simulación">×</button>
           </div>
           <div class="sim-metrics">
             <div class="sim-m">
-              <span class="sim-k">MODELO 3 KM</span>
+              <span class="sim-k">LOCAL</span>
               <span id="sim-ha-3km" class="sim-v crimson mono">— ha</span>
             </div>
             <div class="sim-m">
-              <span class="sim-k">GFS 27 KM</span>
+              <span class="sim-k">GLOBAL</span>
               <span id="sim-ha-gfs" class="sim-v muted mono">— ha</span>
             </div>
             <div class="sim-m">
-              <span class="sim-k">ETA BRIGADA</span>
+              <span class="sim-k">LLEGADA</span>
               <span id="sim-eta" class="sim-v gold mono">— min</span>
             </div>
           </div>
           <div id="sim-dispatch-line" class="sim-footer mono">—</div>
         </div>
 
-        <!-- Sonda en vivo de 1 línea bajo el cursor -->
+        <!-- Sonda bajo cursor -->
         <div id="hud-probe" class="hud-probe mono">
-          Hover sobre relieve 3D para leer celda 3 km · Shift+Clic simula fuego
+          Desliza sobre el relieve para inspeccionar · Shift+Clic simula fuego
         </div>
 
-        <!-- Leyenda compacta inferior derecha -->
+        <!-- Leyenda compacta -->
         <div class="hud-legend">
-          <span id="legend-title" class="legend-title">DUAL · IHA ← 0 → IFIA</span>
+          <span id="legend-title" class="legend-title">DUAL · HELADA ← 0 → FUEGO</span>
           <div id="legend-bar" class="legend-bar"></div>
           <div class="legend-ticks mono">
             <span id="legend-min">Helada</span>
             <span id="legend-mid">0</span>
-            <span id="legend-max">Incendio</span>
+            <span id="legend-max">Fuego</span>
           </div>
         </div>
       </div>
 
-      <!-- Línea Temporal Compacta 48 h (68px) -->
+      <!-- Línea Temporal 48 h -->
       <div class="timeline-bar">
         <div class="tl-actions">
           <button id="btn-play" class="tl-btn tl-btn--play" type="button" aria-label="Reproducir secuencia horaria">▶</button>
-          <button id="btn-jump-fire" class="tl-btn tl-btn--fire" type="button" title="Ir a la hora pico de incendio">Pico IFIA</button>
-          <button id="btn-jump-frost" class="tl-btn tl-btn--frost" type="button" title="Ir a la hora pico de helada">Pico IHA</button>
+          <button id="btn-jump-fire" class="tl-btn tl-btn--fire" type="button" title="Ir al pico de fuego">Pico fuego</button>
+          <button id="btn-jump-frost" class="tl-btn tl-btn--frost" type="button" title="Ir al pico de helada">Pico helada</button>
         </div>
 
         <div class="tl-track-wrap">
           <svg id="dual-sparkline" class="dual-sparkline" viewBox="0 0 800 54" preserveAspectRatio="none"></svg>
-          <input id="hour-slider" class="hour-slider" type="range" min="0" max="47" value="0" aria-label="Selector de hora de pronóstico" />
+          <input id="hour-slider" class="hour-slider" type="range" min="0" max="47" value="0" aria-label="Hora del pronóstico" />
           <div id="timeline-axis" class="timeline-axis mono"></div>
         </div>
 
         <div id="timeline-stats" class="tl-stats mono">
           <span>T —</span>
-          <span>RH —</span>
+          <span>HR —</span>
           <span>V —</span>
         </div>
       </div>
     </section>
 
-    <!-- Panel Derecho Ejecutivo: 4 Tabs Limpios (Cero saturación de texto) -->
-    <aside class="inspector-pane" aria-label="Panel de mando operativo">
-      <nav class="inspector-tabs" role="tablist" aria-label="Vistas del centro de mando">
-        <button class="itab active" data-tab="zones" role="tab" aria-selected="true" type="button">Zonas</button>
-        <button class="itab" data-tab="audit" role="tab" aria-selected="false" type="button">GFS Δ</button>
-        <button class="itab" data-tab="copilot" role="tab" aria-selected="false" type="button">Copiloto</button>
-        <button class="itab" data-tab="quechua" role="tab" aria-selected="false" type="button">Quechua</button>
+    <!-- Panel Derecho: 4 Secciones Color-Coded (Estética Portafolio) -->
+    <aside class="inspector-pane" aria-label="Panel operativo de cuatro secciones">
+      <nav class="inspector-tabs" role="tablist" aria-label="Secciones del laboratorio">
+        <button class="itab active" data-tab="sectors" role="tab" aria-selected="true" type="button">
+          <span class="itab-dot itab-dot--blue" aria-hidden="true"></span>
+          <span>Sectores</span>
+        </button>
+        <button class="itab" data-tab="simulator" role="tab" aria-selected="false" type="button">
+          <span class="itab-dot itab-dot--crimson" aria-hidden="true"></span>
+          <span>Simulador</span>
+        </button>
+        <button class="itab" data-tab="contrast" role="tab" aria-selected="false" type="button">
+          <span class="itab-dot itab-dot--gold" aria-hidden="true"></span>
+          <span>Contraste</span>
+        </button>
+        <button class="itab" data-tab="assistant" role="tab" aria-selected="false" type="button">
+          <span class="itab-dot itab-dot--emerald" aria-hidden="true"></span>
+          <span>Asistente</span>
+        </button>
       </nav>
 
-      <!-- TAB 1 · ZONAS (Sector enfocado + mini-curva 3km vs GFS + ranking 18 zonas) -->
-      <div id="tab-zones" class="tab-panel active" role="tabpanel">
+      <!-- SECCIÓN 1 · SECTORES (Acento Azul Cobalto) -->
+      <div id="tab-sectors" class="tab-panel active" role="tabpanel">
         <div class="zone-focus">
           <div class="zf-top">
             <div class="zf-title-wrap">
               <h1 id="zd-name" class="zf-name">—</h1>
               <span id="zd-meta" class="zf-sub">—</span>
             </div>
-            <div class="zf-right-head">
-              <span id="zd-elev" class="zf-elev mono">— m</span>
-              <button id="btn-sim-selected" class="mini-act-btn mini-act-btn--crimson" type="button" title="Simular propagación de incendio desde este sector">
-                Simular +6h
-              </button>
-            </div>
+            <span id="zd-elev" class="brutal-kbd zf-elev-kbd">— m</span>
           </div>
 
-          <!-- 4 Bloques numéricos de alto impacto -->
           <div class="kpi-quad">
-            <div class="kq-cell">
-              <span class="kq-k">IFIA 3 KM</span>
+            <div class="kq-cell kq-cell--crimson">
+              <span class="kq-k">FUEGO</span>
               <span id="zd-fire" class="kq-v mono">—</span>
               <span id="zd-fire-sub" class="kq-s mono">—</span>
             </div>
-            <div class="kq-cell">
-              <span class="kq-k">IHA 3 KM</span>
+            <div class="kq-cell kq-cell--sky">
+              <span class="kq-k">HELADA</span>
               <span id="zd-frost" class="kq-v mono">—</span>
               <span id="zd-frost-sub" class="kq-s mono">—</span>
             </div>
-            <div class="kq-cell">
-              <span class="kq-k">T MÍN 3 KM</span>
+            <div class="kq-cell kq-cell--blue">
+              <span class="kq-k">MÍNIMA</span>
               <span id="zd-tmin" class="kq-v mono">—</span>
               <span id="zd-tmin-sub" class="kq-s mono">—</span>
             </div>
-            <div class="kq-cell">
-              <span class="kq-k">VIENTO MÁX</span>
+            <div class="kq-cell kq-cell--gold">
+              <span class="kq-k">RÁFAGA</span>
               <span id="zd-wind" class="kq-v mono">—</span>
               <span id="zd-wind-sub" class="kq-s mono">—</span>
             </div>
@@ -269,29 +272,27 @@
             <span id="zd-base" class="ds-v mono">—</span>
           </div>
 
-          <!-- Curva compacta 48 h (3 km vs GFS 27 km) integrada sin scroll -->
           <div class="mini-chart-box">
             <div class="mini-chart-head">
-              <span class="mc-title">48 H · 3 KM VS GFS 27 KM</span>
+              <span class="mc-title">CURVA 48 H · LOCAL VS GLOBAL</span>
               <div class="mc-legend mono">
-                <span><i class="sw sw-t3"></i>T3</span>
-                <span><i class="sw sw-tg"></i>TG</span>
-                <span><i class="sw sw-w3"></i>V3</span>
-                <span><i class="sw sw-wg"></i>VG</span>
+                <span><i class="sw sw-t3"></i>T°</span>
+                <span><i class="sw sw-tg"></i>Tg</span>
+                <span><i class="sw sw-w3"></i>V</span>
+                <span><i class="sw sw-wg"></i>Vg</span>
               </div>
             </div>
-            <svg id="zone-compare-svg" class="zone-compare-svg" viewBox="0 0 360 116" preserveAspectRatio="xMidYMid meet"></svg>
+            <svg id="zone-compare-svg" class="zone-compare-svg" viewBox="0 0 360 112" preserveAspectRatio="xMidYMid meet"></svg>
           </div>
         </div>
 
-        <!-- Lista de prioridad 18 zonas -->
         <div class="zone-list-wrap">
           <div class="zl-head">
-            <span class="zl-title">PRIORIDAD · <span id="zone-count-label" class="mono">18</span></span>
-            <div class="filter-row" role="tablist" aria-label="Filtrar zonas">
+            <input id="sector-search" class="sector-search" type="search" placeholder="Filtrar lugar…" aria-label="Buscar sector" />
+            <div class="filter-row" role="tablist" aria-label="Ordenar lugares">
               <button class="filter-btn active" data-filter="all" type="button">Todo</button>
-              <button class="filter-btn" data-filter="fire" type="button">IFIA</button>
-              <button class="filter-btn" data-filter="frost" type="button">IHA</button>
+              <button class="filter-btn" data-filter="fire" type="button">Fuego</button>
+              <button class="filter-btn" data-filter="frost" type="button">Helada</button>
               <button class="filter-btn" data-filter="false_alarm" type="button">Falsas</button>
             </div>
           </div>
@@ -299,112 +300,160 @@
         </div>
       </div>
 
-      <!-- TAB 2 · AUDITORÍA GFS Δ (Impacto visual directo para el jurado) -->
-      <div id="tab-audit" class="tab-panel" role="tabpanel">
-        <div class="audit-section-head">
-          <span class="panel-kicker">MODELO 3 KM VS GFS GLOBAL 27 KM</span>
-          <a href="#matriz" class="jump-matrix-link mono" data-scroll-target="#matriz">Ver matriz 18 ↓</a>
+      <!-- SECCIÓN 2 · SIMULADOR (Acento Carmesí) -->
+      <div id="tab-simulator" class="tab-panel" role="tabpanel">
+        <div class="sec-head">
+          <div>
+            <span class="sec-kicker sec-kicker--crimson">02 // PROPAGACIÓN ROTHERMEL</span>
+            <h2 class="sec-title">SIMULADOR <span class="brutal-sticker-crimson">+6H</span></h2>
+          </div>
+          <span id="sim-active-sector-tag" class="brutal-kbd">—</span>
+        </div>
+
+        <div class="sim-controls-grid">
+          <button id="btn-fire-sim-mode" class="brutal-btn brutal-btn-crimson" type="button" aria-pressed="false">
+            <span class="cmd-dot cmd-dot--white" aria-hidden="true"></span>
+            <span>Elegir foco en 3D</span>
+          </button>
+          <button id="btn-sim-selected" class="brutal-btn brutal-btn-surface" type="button">
+            <span>Probar sector activo</span>
+          </button>
+        </div>
+
+        <div id="sim-panel-empty" class="sim-empty-card brutal-card">
+          <p class="sim-empty-title">Sin ignición activa</p>
+          <p class="sim-empty-desc">Pulsa un punto del relieve o ejecuta una prueba sobre el sector seleccionado para proyectar el avance a 1, 3 y 6 horas.</p>
+        </div>
+
+        <div id="sim-panel-results" class="sim-results-stack hidden">
+          <div class="sim-res-banner brutal-card brutal-card-crimson">
+            <div class="sim-res-banner-top">
+              <strong id="sim-tab-place">—</strong>
+              <button id="btn-sim-clear-tab" class="mini-clear-btn mono" type="button">Limpiar</button>
+            </div>
+            <div class="sim-res-sub mono" id="sim-tab-meta">—</div>
+          </div>
+
+          <div class="sim-horizon-table brutal-card">
+            <div class="sht-head mono">
+              <span>Horizonte</span>
+              <span>Local (ha)</span>
+              <span>Global (ha)</span>
+            </div>
+            <div class="sht-row mono">
+              <strong>+1 h</strong>
+              <span id="sim-h1-3km" class="crimson">—</span>
+              <span id="sim-h1-gfs" class="muted">—</span>
+            </div>
+            <div class="sht-row mono">
+              <strong>+3 h</strong>
+              <span id="sim-h3-3km" class="crimson">—</span>
+              <span id="sim-h3-gfs" class="muted">—</span>
+            </div>
+            <div class="sht-row mono">
+              <strong>+6 h</strong>
+              <span id="sim-h6-3km" class="crimson">—</span>
+              <span id="sim-h6-gfs" class="muted">—</span>
+            </div>
+          </div>
+
+          <div class="sim-dispatch-grid">
+            <div class="sim-d-box brutal-card">
+              <span class="kq-k">AVANCE</span>
+              <strong id="sim-tab-dir" class="sim-d-val mono">—</strong>
+              <span id="sim-tab-wind" class="kq-s mono">—</span>
+            </div>
+            <div class="sim-d-box brutal-card">
+              <span class="kq-k">BRIGADA</span>
+              <strong id="sim-tab-eta" class="sim-d-val mono gold-ink">— min</strong>
+              <span id="sim-tab-base" class="kq-s mono">—</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECCIÓN 3 · CONTRASTE (Acento Dorado / Ocre) -->
+      <div id="tab-contrast" class="tab-panel" role="tabpanel">
+        <div class="sec-head">
+          <div>
+            <span class="sec-kicker sec-kicker--gold">03 // RESOLUCIÓN LOCAL VS GLOBAL</span>
+            <h2 class="sec-title">BRECHA <span class="brutal-sticker">27→3 KM</span></h2>
+          </div>
+          <a href="#matriz" class="jump-matrix-link mono" data-scroll-target="#matriz">Tabla 18 ↓</a>
         </div>
 
         <div class="audit-big-grid">
-          <div class="ab-card ab-card--crimson">
+          <div class="ab-card brutal-card brutal-card-crimson">
             <span id="kpi-wind-omission" class="ab-num mono">—%</span>
-            <span class="ab-label">Vientos ≥8 m/s omitidos</span>
+            <span class="ab-label">Ráfagas omitidas</span>
             <span id="kpi-wind-sub" class="ab-sub mono">—</span>
           </div>
-          <div class="ab-card ab-card--gold">
+          <div class="ab-card brutal-card brutal-card-gold">
             <span id="kpi-fire-omission" class="ab-num mono">—%</span>
-            <span class="ab-label">Incendios omitidos GFS</span>
+            <span class="ab-label">Focos omitidos</span>
             <span id="kpi-fire-sub" class="ab-sub mono">—</span>
           </div>
-          <div class="ab-card ab-card--sky">
+          <div class="ab-card brutal-card brutal-card-sky">
             <span id="kpi-false-alarms" class="ab-num mono">—</span>
-            <span class="ab-label">Falsas alarmas eliminadas</span>
-            <span class="ab-sub mono">px-h en valles poblados</span>
+            <span class="ab-label">Falsas descartadas</span>
+            <span class="ab-sub mono">horas en valles</span>
           </div>
-          <div class="ab-card ab-card--emerald">
+          <div class="ab-card brutal-card brutal-card-emerald">
             <span id="kpi-delta-t" class="ab-num mono">±—°</span>
-            <span class="ab-label">Brecha térmica máxima</span>
+            <span class="ab-label">Desvío térmico</span>
             <span id="kpi-delta-sub" class="ab-sub mono">—</span>
           </div>
         </div>
 
         <div class="audit-top-head">
-          <span class="panel-kicker">MAYORES BRECHAS DETECTADAS</span>
+          <span class="panel-kicker">MAYORES DIFERENCIAS</span>
           <span class="mono muted">Clic enfoca 3D</span>
         </div>
         <div id="audit-blindspot-list" class="blindspot-list" data-lenis-prevent></div>
       </div>
 
-      <!-- TAB 3 · COPILOTO OPERATIVO -->
-      <div id="tab-copilot" class="tab-panel" role="tabpanel">
-        <div class="cop-top">
-          <span class="panel-kicker">COPILOTO COER / SERNANP</span>
-          <span id="copilot-engine" class="mono emerald">3 KM GROUNDED</span>
+      <!-- SECCIÓN 4 · ASISTENTE Y DATOS (Acento Esmeralda) -->
+      <div id="tab-assistant" class="tab-panel" role="tabpanel">
+        <div class="sec-head">
+          <div>
+            <span class="sec-kicker sec-kicker--emerald">04 // CONSULTA Y REPORTES</span>
+            <h2 class="sec-title">ASISTENTE <span class="brutal-sticker-emerald">COER</span></h2>
+          </div>
+          <span id="copilot-engine" class="brutal-kbd">LOCAL</span>
         </div>
 
         <div class="copilot-presets">
-          <button class="preset-btn" data-q="¿Dónde desplegar brigadas contra incendios hoy y hacia dónde va el viento?" type="button">Incendios</button>
-          <button class="preset-btn" data-q="¿Dónde habrá heladas reales esta madrugada y qué tipo de helada es?" type="button">Heladas</button>
-          <button class="preset-btn" data-q="Compara nuestro modelo 3 km contra el GFS 27 km y dime qué falsas alarmas elimina" type="button">Brecha GFS</button>
-          <button class="preset-btn" data-q="Genera un resumen del boletín operativo COER para el periodo actual" type="button">Boletín</button>
+          <button class="preset-btn" data-q="¿Dónde desplegar brigadas contra incendios hoy y hacia dónde va el viento?" type="button">Brigadas</button>
+          <button class="preset-btn" data-q="¿Dónde habrá heladas reales esta madrugada y qué tipo de helada es?" type="button">Madrugada</button>
+          <button class="preset-btn" data-q="Compara nuestro modelo 3 km contra el GFS 27 km y dime qué falsas alarmas elimina" type="button">Brechas</button>
+          <button class="preset-btn" data-q="Genera un resumen del boletín operativo COER para el periodo actual" type="button">Resumen</button>
         </div>
 
         <div id="copilot-log" class="copilot-log" data-lenis-prevent>
           <div class="cop-msg cop-assistant">
-            <p>Consulta en vivo los mapas 3 km por distrito, quebrada PNH, brigadas o auditoría GFS.</p>
+            <p>Pregunta por cualquier distrito, quebrada, brigada cercana o diferencia frente al pronóstico global.</p>
           </div>
         </div>
 
         <form id="copilot-form" class="copilot-form">
-          <input id="copilot-input" type="text" placeholder="Ej. Llanganuco, Chacas, brigadas…" autocomplete="off" />
-          <button type="submit" class="cop-send-btn">Enviar</button>
+          <input id="copilot-input" type="text" placeholder="Ej. Yungay, Chacas, Llanganuco…" autocomplete="off" />
+          <button type="submit" class="brutal-btn brutal-btn-emerald cop-send-btn">Enviar</button>
         </form>
-      </div>
-
-      <!-- TAB 4 · ALERTA BILINGÜE QUECHUA ANCASHINO + EXPORTACIÓN -->
-      <div id="tab-quechua" class="tab-panel" role="tabpanel">
-        <div class="q-top">
-          <div>
-            <span class="panel-kicker">ALERTA COMUNITARIA BILINGÜE</span>
-            <h2 id="q-zone-title" class="q-zone-title">—</h2>
-          </div>
-          <div class="q-actions">
-            <button id="btn-speak-alert" class="mini-act-btn mini-act-btn--gold" type="button">🔊 Audio</button>
-            <button id="btn-copy-whatsapp" class="mini-act-btn" type="button">Copiar</button>
-          </div>
-        </div>
-
-        <div class="q-card q-card--es">
-          <div class="q-card-head">
-            <span class="q-lang">ESPAÑOL · RADIO / COER</span>
-            <span id="q-hazard-es" class="q-tag mono">—</span>
-          </div>
-          <p id="q-text-es" class="q-body">—</p>
-        </div>
-
-        <div class="q-card q-card--qu">
-          <div class="q-card-head">
-            <span class="q-lang">QUECHUA ANCASHINO · MARKA</span>
-            <span id="q-hazard-qu" class="q-tag mono gold">—</span>
-          </div>
-          <p id="q-text-qu" class="q-body">—</p>
-        </div>
 
         <div class="export-block">
-          <span class="panel-kicker">EXPORTACIÓN CIENTÍFICA Y OPERATIVA</span>
+          <span class="panel-kicker">DESCARGAS OPERATIVAS</span>
           <div class="export-grid">
-            <a id="exp-txt" class="exp-btn" href="/api/bulletin?mode=live&hours=48" download>
+            <a id="exp-txt" class="exp-btn brutal-btn" href="/api/bulletin?mode=historical&hours=48&start_date=2024-06-24&end_date=2024-06-25" download>
               <strong class="mono">.TXT</strong>
-              <span>Boletín COER</span>
+              <span>Boletín</span>
             </a>
-            <a id="exp-csv" class="exp-btn" href="/api/export?format=csv&mode=live&hours=48" download>
+            <a id="exp-csv" class="exp-btn brutal-btn" href="/api/export?format=csv&mode=historical&hours=48&start_date=2024-06-24&end_date=2024-06-25" download>
               <strong class="mono">.CSV</strong>
-              <span>18 Zonas 3 km</span>
+              <span>Tabla</span>
             </a>
-            <a id="exp-geojson" class="exp-btn" href="/api/export?format=geojson&mode=live&hours=48" download>
+            <a id="exp-geojson" class="exp-btn brutal-btn" href="/api/export?format=geojson&mode=historical&hours=48&start_date=2024-06-24&end_date=2024-06-25" download>
               <strong class="mono">.GEOJSON</strong>
-              <span>Capas GIS</span>
+              <span>Mapa SIG</span>
             </a>
           </div>
         </div>
@@ -412,31 +461,31 @@
     </aside>
   </main>
 
-  <!-- Matriz Compacta de 18 Sectores (Cero párrafos largos, clic enfoca el 3D) -->
-  <section id="matriz" class="matrix-section" aria-label="Matriz operativa de 18 distritos y quebradas">
+  <!-- Matriz Territorial de 18 Lugares (encabezados limpios de 1 palabra) -->
+  <section id="matriz" class="matrix-section" aria-label="Tabla territorial de 18 sectores">
     <div class="matrix-inner">
       <div class="matrix-head">
         <div class="matrix-title-group">
-          <span class="panel-kicker">MATRIZ TERRITORIAL · 48 H</span>
-          <h2>18 Distritos y Quebradas · Parque Nacional Huascarán</h2>
+          <span class="sec-kicker sec-kicker--blue">MATRIZ TERRITORIAL · 48 H</span>
+          <h2 class="matrix-title">18 SECTORES · CORDILLERA BLANCA</h2>
         </div>
         <div class="matrix-head-meta mono">
-          <span id="meta-gfs-source">Open-Meteo GFS (27 km → 3 km)</span>
+          <span id="meta-gfs-source">Open-Meteo GFS · AndesResUNetFiLM</span>
         </div>
       </div>
 
-      <div class="table-wrap">
+      <div class="table-wrap brutal-card">
         <table class="data-table">
           <thead>
             <tr>
-              <th>Sector / Distrito</th>
-              <th>Elev.</th>
-              <th>IFIA (3 km / GFS)</th>
-              <th>Viento y Rumbo</th>
-              <th>IHA 3 km</th>
-              <th>T mín (3 km / GFS)</th>
-              <th>Falsas GFS</th>
-              <th>Base Cercana</th>
+              <th>Lugar</th>
+              <th>Altitud</th>
+              <th>Fuego</th>
+              <th>Viento</th>
+              <th>Helada</th>
+              <th>Mínima</th>
+              <th>Falsas</th>
+              <th>Base</th>
             </tr>
           </thead>
           <tbody id="matrix-tbody"></tbody>
@@ -447,9 +496,9 @@
 
   <footer class="site-footer">
     <span><strong>IAlaMichi</strong> · KallpaCOER 3D · Hackathon IA PUCP 2026</span>
-    <span class="mono">GFS 27 km → WRF 3 km · AIRE-ANDINO (Carhuancho et al., 2025)</span>
+    <span class="mono">Carhuancho et al. (2025) · Downscaling Andino</span>
   </footer>
 
-  <script type="module" src="/static/app.js?v=20261208c"></script>
+  <script type="module" src="/static/app.js?v=20261209a"></script>
 </body>
 </html>

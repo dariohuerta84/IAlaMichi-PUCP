@@ -1,0 +1,82 @@
+<svg viewBox="0 0 1200 256" width="1200" height="256" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Arquitectura animada de downscaling climático KallpaCOER 3D">
+  <defs>
+    <style>
+      .pipe-dash { animation: pipeRun 1.8s linear infinite; }
+      @keyframes pipeRun {
+        from { stroke-dashoffset: 32; }
+        to { stroke-dashoffset: 0; }
+      }
+    </style>
+  </defs>
+
+  <rect x="2" y="2" width="1196" height="252" fill="#F8F8FA" stroke="#09090B" stroke-width="2"/>
+  <text x="28" y="29" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="800" letter-spacing="1.2" fill="#09090B">ARQUITECTURA OPERATIVA EN TIEMPO REAL — GFS 27 KM → ANDESRESUNETFILM → DESPACHO COER 3 KM</text>
+  <line x1="28" y1="39" x2="1172" y2="39" stroke="#09090B" stroke-opacity="0.2" stroke-width="1.2"/>
+
+  <!-- Node 01: GFS Input -->
+  <rect x="28" y="60" width="218" height="170" fill="#FFFFFF" stroke="#09090B" stroke-width="2"/>
+  <rect x="28" y="60" width="218" height="5" fill="#1D4ED8"/>
+  <text x="44" y="86" font-family="JetBrains Mono, monospace" font-size="10" font-weight="800" fill="#1D4ED8">01 // ENTRADA GLOBAL</text>
+  <text x="44" y="114" font-family="Archivo Black, Liberation Sans, sans-serif" font-size="19" fill="#09090B">GFS 27 KM</text>
+  <line x1="44" y1="126" x2="230" y2="126" stroke="#09090B" stroke-opacity="0.16"/>
+  <text x="44" y="148" font-family="JetBrains Mono, monospace" font-size="10" fill="#3F3F46">Grilla 17 × 13 (221 celdas)</text>
+  <text x="44" y="168" font-family="JetBrains Mono, monospace" font-size="10" fill="#09090B">RH · T 2m · U 10m · V 10m</text>
+  <text x="44" y="192" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#71717A">Open-Meteo + Caché local</text>
+  <text x="44" y="212" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#1D4ED8">48 h continuas · 0 API keys</text>
+
+  <!-- Link 1 -> 2 -->
+  <line x1="246" y1="145" x2="298" y2="145" stroke="#1D4ED8" stroke-width="2.2" stroke-dasharray="6 4" class="pipe-dash"/>
+  <circle r="4" fill="#1D4ED8"><animateMotion path="M246,145 L298,145" dur="1.4s" repeatCount="indefinite"/></circle>
+
+  <!-- Node 02: AndesResUNetFiLM -->
+  <rect x="298" y="60" width="268" height="170" fill="#FFFFFF" stroke="#09090B" stroke-width="2"/>
+  <rect x="298" y="60" width="268" height="5" fill="#E2BE63"/>
+  <text x="314" y="86" font-family="JetBrains Mono, monospace" font-size="10" font-weight="800" fill="#9C7112">02 // DOWNSCALING NEURONAL</text>
+  <text x="314" y="114" font-family="Archivo Black, Liberation Sans, sans-serif" font-size="18.5" fill="#09090B">AndesResUNetFiLM</text>
+  <line x1="314" y1="126" x2="550" y2="126" stroke="#09090B" stroke-opacity="0.16"/>
+  <text x="314" y="148" font-family="JetBrains Mono, monospace" font-size="10" fill="#09090B">Fusión DEM SRTM + ∇DEM + UTC</text>
+  <text x="314" y="168" font-family="JetBrains Mono, monospace" font-size="10" fill="#3F3F46">Compuerta residual Spin-Up 00Z</text>
+  <text x="314" y="192" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#71717A">655k parámetros · 4.15 MB</text>
+  <text x="314" y="212" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#9C7112">Inferencia 24 h: &lt; 0.2 s en CPU</text>
+
+  <!-- Link 2 -> 3 -->
+  <line x1="566" y1="145" x2="618" y2="145" stroke="#9C7112" stroke-width="2.2" stroke-dasharray="6 4" class="pipe-dash"/>
+  <circle r="4" fill="#E2BE63" stroke="#09090B" stroke-width="1"><animateMotion path="M566,145 L618,145" dur="1.4s" begin="0.3s" repeatCount="indefinite"/></circle>
+
+  <!-- Node 03: WRF 3 km Grid -->
+  <rect x="618" y="60" width="222" height="170" fill="#FFFFFF" stroke="#09090B" stroke-width="2"/>
+  <rect x="618" y="60" width="222" height="5" fill="#0284C7"/>
+  <text x="634" y="86" font-family="JetBrains Mono, monospace" font-size="10" font-weight="800" fill="#0284C7">03 // MALLA LOCAL</text>
+  <text x="634" y="114" font-family="Archivo Black, Liberation Sans, sans-serif" font-size="19" fill="#09090B">WRF 3 KM</text>
+  <line x1="634" y1="126" x2="824" y2="126" stroke="#09090B" stroke-opacity="0.16"/>
+  <text x="634" y="148" font-family="JetBrains Mono, monospace" font-size="10" fill="#09090B">70 × 35 (2,450 celdas)</text>
+  <text x="634" y="168" font-family="JetBrains Mono, monospace" font-size="10" fill="#3F3F46">Factor 9×9 (81× densidad)</text>
+  <text x="634" y="192" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#71717A">Relieve 115 m – 5,782 m</text>
+  <text x="634" y="212" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#0284C7">Rescate de quebradas PNH</text>
+
+  <!-- Bifurcated Animated Links 3 -> 4A / 4B / 4C -->
+  <path d="M840,145 C866,145 866,86 894,86" fill="none" stroke="#D63B42" stroke-width="2" stroke-dasharray="5 4" class="pipe-dash"/>
+  <circle r="3.5" fill="#D63B42"><animateMotion path="M840,145 C866,145 866,86 894,86" dur="1.6s" repeatCount="indefinite"/></circle>
+
+  <line x1="840" y1="145" x2="894" y2="145" stroke="#0284C7" stroke-width="2" stroke-dasharray="5 4" class="pipe-dash"/>
+  <circle r="3.5" fill="#0284C7"><animateMotion path="M840,145 L894,145" dur="1.6s" begin="0.4s" repeatCount="indefinite"/></circle>
+
+  <path d="M840,145 C866,145 866,204 894,204" fill="none" stroke="#109E6D" stroke-width="2" stroke-dasharray="5 4" class="pipe-dash"/>
+  <circle r="3.5" fill="#109E6D"><animateMotion path="M840,145 C866,145 866,204 894,204" dur="1.6s" begin="0.8s" repeatCount="indefinite"/></circle>
+
+  <!-- Output Cards 4A, 4B, 4C -->
+  <rect x="894" y="60" width="278" height="49" fill="#FFFFFF" stroke="#09090B" stroke-width="1.8"/>
+  <rect x="894" y="60" width="6" height="49" fill="#D63B42"/>
+  <text x="910" y="80" font-family="Space Grotesk, sans-serif" font-size="12.5" font-weight="700" fill="#09090B">IFIA + Simulador Rothermel 3D</text>
+  <text x="910" y="98" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#D63B42">Frentes +1 h / +3 h / +6 h · Yungay 3,374 ha</text>
+
+  <rect x="894" y="120" width="278" height="49" fill="#FFFFFF" stroke="#09090B" stroke-width="1.8"/>
+  <rect x="894" y="120" width="6" height="49" fill="#0284C7"/>
+  <text x="910" y="140" font-family="Space Grotesk, sans-serif" font-size="12.5" font-weight="700" fill="#09090B">IHA · Helada Negra vs Escarcha</text>
+  <text x="910" y="158" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#0284C7">Descarta 5,685 falsas alarmas en valles</text>
+
+  <rect x="894" y="180" width="278" height="50" fill="#FFFFFF" stroke="#09090B" stroke-width="1.8"/>
+  <rect x="894" y="180" width="6" height="50" fill="#109E6D"/>
+  <text x="910" y="200" font-family="Space Grotesk, sans-serif" font-size="12.5" font-weight="700" fill="#09090B">Despacho COER · Asistente y SIG</text>
+  <text x="910" y="218" font-family="JetBrains Mono, monospace" font-size="9" fill="#109E6D">18 sectores · 9 bases · TXT · CSV · GeoJSON</text>
+</svg>

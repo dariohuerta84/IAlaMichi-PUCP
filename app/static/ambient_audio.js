@@ -10,14 +10,14 @@
  */
 
 const PENTATONIC_RATIOS = [
-  // D2, A2, D3, F3, A3, C4, E4 (Re dórico abierto — cálido, espacioso, sin tensión dura)
-  { freq: 73.42, type: 'sine', baseGain: 0.24, detune: -3.5, lfoHz: 0.055, lfoDepth: 0.14 },
-  { freq: 110.0, type: 'triangle', baseGain: 0.12, detune: 4.0, lfoHz: 0.071, lfoDepth: 0.16 },
-  { freq: 146.83, type: 'sine', baseGain: 0.18, detune: -5.0, lfoHz: 0.083, lfoDepth: 0.18 },
-  { freq: 174.61, type: 'sine', baseGain: 0.11, detune: 6.0, lfoHz: 0.047, lfoDepth: 0.24 },
-  { freq: 220.0, type: 'triangle', baseGain: 0.075, detune: -4.5, lfoHz: 0.062, lfoDepth: 0.22 },
-  { freq: 261.63, type: 'sine', baseGain: 0.045, detune: 5.5, lfoHz: 0.039, lfoDepth: 0.30 },
-  { freq: 329.63, type: 'sine', baseGain: 0.035, detune: -3.0, lfoHz: 0.051, lfoDepth: 0.32 },
+  // D2, A2, D3, F3, A3, C4, E4 (Re dórico abierto — cálido, espacioso, presencia reforzada)
+  { freq: 73.42, type: 'sine', baseGain: 0.34, detune: -3.5, lfoHz: 0.055, lfoDepth: 0.14 },
+  { freq: 110.0, type: 'triangle', baseGain: 0.17, detune: 4.0, lfoHz: 0.071, lfoDepth: 0.16 },
+  { freq: 146.83, type: 'sine', baseGain: 0.25, detune: -5.0, lfoHz: 0.083, lfoDepth: 0.18 },
+  { freq: 174.61, type: 'sine', baseGain: 0.16, detune: 6.0, lfoHz: 0.047, lfoDepth: 0.24 },
+  { freq: 220.0, type: 'triangle', baseGain: 0.105, detune: -4.5, lfoHz: 0.062, lfoDepth: 0.22 },
+  { freq: 261.63, type: 'sine', baseGain: 0.065, detune: 5.5, lfoHz: 0.039, lfoDepth: 0.30 },
+  { freq: 329.63, type: 'sine', baseGain: 0.050, detune: -3.0, lfoHz: 0.051, lfoDepth: 0.32 },
 ];
 
 export class AndeanAmbientAudio {
@@ -91,7 +91,7 @@ export class AndeanAmbientAudio {
         b3 = 0.86650 * b3 + white * 0.3104856;
         b4 = 0.55000 * b4 + white * 0.5329522;
         b5 = -0.7616 * b5 - white * 0.0168980;
-        const pink = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.045;
+        const pink = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.095;
         b6 = white * 0.115926;
         out[i] = pink;
       }
@@ -116,13 +116,13 @@ export class AndeanAmbientAudio {
       const ctx = new AudioCtx();
       this.ctx = ctx;
 
-      // Bus maestro con compresor suave para evitar recortes
+      // Bus maestro con limitador limpio para alto volumen percibido sin clipping en parlantes
       const compressor = ctx.createDynamicsCompressor();
-      compressor.threshold.value = -18;
-      compressor.knee.value = 18;
-      compressor.ratio.value = 3.5;
-      compressor.attack.value = 0.04;
-      compressor.release.value = 0.3;
+      compressor.threshold.value = -6;
+      compressor.knee.value = 12;
+      compressor.ratio.value = 6.0;
+      compressor.attack.value = 0.015;
+      compressor.release.value = 0.22;
 
       this.masterGain = ctx.createGain();
       this.masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
@@ -133,18 +133,18 @@ export class AndeanAmbientAudio {
       this.convolver = ctx.createConvolver();
       this.convolver.buffer = this._createAlpineImpulse(ctx);
       const wetGain = ctx.createGain();
-      wetGain.gain.value = 0.42;
+      wetGain.gain.value = 0.48;
       this.convolver.connect(wetGain);
       wetGain.connect(this.masterGain);
 
       // Bus de pad armónico
       this.padFilter = ctx.createBiquadFilter();
       this.padFilter.type = 'lowpass';
-      this.padFilter.frequency.value = 540;
-      this.padFilter.Q.value = 0.75;
+      this.padFilter.frequency.value = 660;
+      this.padFilter.Q.value = 0.72;
 
       this.padBus = ctx.createGain();
-      this.padBus.gain.value = 0.42;
+      this.padBus.gain.value = 0.74;
       this.padBus.connect(this.padFilter);
       this.padFilter.connect(this.masterGain);
       this.padFilter.connect(this.convolver);
@@ -200,7 +200,7 @@ export class AndeanAmbientAudio {
       this.windLowpass.frequency.value = 1100;
 
       this.windGain = ctx.createGain();
-      this.windGain.gain.value = 0.08;
+      this.windGain.gain.value = 0.16;
 
       // Ráfaga muy lenta para dar sensación de aire vivo en quebradas
       this.windSwellOsc = ctx.createOscillator();
@@ -258,7 +258,7 @@ export class AndeanAmbientAudio {
       const now = this.ctx.currentTime;
       this.masterGain.gain.cancelScheduledValues(now);
       this.masterGain.gain.setValueAtTime(Math.max(this.masterGain.gain.value, 0.0001), now);
-      this.masterGain.gain.linearRampToValueAtTime(0.36, now + 0.4);
+      this.masterGain.gain.linearRampToValueAtTime(0.90, now + 0.35);
       this.enabled = true;
       this.update(this._lastProgress, this._lastWind01);
       return true;
@@ -298,35 +298,42 @@ export class AndeanAmbientAudio {
 
     const now = this.ctx.currentTime;
 
-    // Evolución tímbrica sutil:
-    // - Hero (0.0) y Amanecer Huascarán (1.0): filtro cálido y armónicos altos luminosos
-    // - Problemática/Crisis (0.20–0.48): filtro algo más cerrado y brisa fría más presente
-    // - Solución/Viento 3 km (0.50–0.70): brisa más definida siguiendo corrientes de valle
-    const dawnGlow = Math.max(1 - p * 4.5, (p - 0.78) / 0.22, 0);
-    const filterCutoff = 430 + dawnGlow * 340 + w * 210;
-    this.padFilter.frequency.setTargetAtTime(filterCutoff, now, 0.25);
+    // Evolución tímbrica sincronizada a los 12 capítulos (día → noche → tarde → ocaso → amanecer):
+    // - Cap 1–2 (Alba/Mañana) y Cap 12 (Amanecer): armónicos luminosos y filtro abierto
+    // - Cap 4–5 (Noche Helada/Alba Fría): filtro cristalino con brillo agudo frío
+    // - Cap 6, 8, 10 (Tarde Seca / Física Viento / Simulador Yungay): viento más presente y enérgico
+    const dawnGlow = Math.max(1 - p * 5.2, (p - 0.86) / 0.14, 0);
+    const frostNight = Math.exp(-Math.pow((p - 0.33) / 0.11, 2));
+    const dryWindPeak = Math.max(
+      Math.exp(-Math.pow((p - 0.46) / 0.09, 2)),
+      Math.exp(-Math.pow((p - 0.64) / 0.09, 2)),
+      Math.exp(-Math.pow((p - 0.79) / 0.07, 2))
+    );
 
-    // Armónicos superiores se abren en amanecer y soluciones 3 km
+    const filterCutoff = 520 + dawnGlow * 420 + frostNight * 180 + w * 280;
+    this.padFilter.frequency.setTargetAtTime(filterCutoff, now, 0.22);
+
+    // Armónicos superiores responden al ciclo atmosférico de 12 capítulos
     if (this.voices.length >= 7) {
-      const shimmer = 0.55 + 0.75 * dawnGlow + 0.25 * Math.sin(p * Math.PI);
+      const shimmer = 0.68 + 0.78 * dawnGlow + 0.42 * frostNight + 0.20 * Math.sin(p * Math.PI);
       this.voices[5].voiceGain.gain.setTargetAtTime(
         this.voices[5].cfg.baseGain * shimmer,
         now,
-        0.35
+        0.30
       );
       this.voices[6].voiceGain.gain.setTargetAtTime(
-        this.voices[6].cfg.baseGain * (0.4 + 0.9 * dawnGlow),
+        this.voices[6].cfg.baseGain * (0.52 + 0.92 * dawnGlow + 0.55 * frostNight),
         now,
-        0.35
+        0.30
       );
     }
 
-    // Brisa de alta montaña vinculada a altitud y wind01
-    const windCenterHz = 280 + p * 340 + w * 520;
-    const windLevel = 0.045 + w * 0.14 + (p > 0.48 && p < 0.72 ? 0.03 : 0);
-    this.windBandpass.frequency.setTargetAtTime(windCenterHz, now, 0.22);
-    this.windLowpass.frequency.setTargetAtTime(Math.min(2200, windCenterHz * 2.1), now, 0.22);
-    this.windGain.gain.setTargetAtTime(windLevel, now, 0.22);
+    // Brisa de alta montaña con presencia clara (0.12–0.34) vinculada a altitud y wind01
+    const windCenterHz = 300 + p * 320 + w * 560 + dryWindPeak * 180;
+    const windLevel = Math.min(0.35, 0.12 + w * 0.17 + dryWindPeak * 0.06);
+    this.windBandpass.frequency.setTargetAtTime(windCenterHz, now, 0.20);
+    this.windLowpass.frequency.setTargetAtTime(Math.min(2600, windCenterHz * 2.2), now, 0.20);
+    this.windGain.gain.setTargetAtTime(windLevel, now, 0.20);
   }
 
   dispose() {

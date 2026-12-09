@@ -16,7 +16,7 @@
   />
   <script type="importmap">{"imports":{"three":"/static/vendor/three.module.js","lenis":"/static/vendor/lenis.mjs"}}</script>
   <link rel="stylesheet" href="/static/vendor/lenis.css" />
-  <link rel="stylesheet" href="/static/landing.css?v=20261208c" />
+  <link rel="stylesheet" href="/static/landing.css?v=20261209a" />
 </head>
 <body>
   <!-- Preloader mínimo obsidiana -->
@@ -71,12 +71,18 @@
     </nav>
   </header>
 
-  <!-- Capítulo 1 — Hero Editorial (0% · Nombre del proyecto) -->
+  <!-- Capítulo 1 — Hero Editorial (0% · Proyecto, Biomas y Equipo IAlaMichi) -->
   <section id="hero-overlay" class="hero-overlay" aria-label="Presentación de KallpaCOER">
     <div class="hero-content">
       <p class="hero-eyebrow">CORDILLERA BLANCA · ÁNCASH · 3 KM</p>
       <h1 class="hero-title">KALLPACOER</h1>
       <p class="hero-subtitle">la cordillera a 3 km</p>
+
+      <div class="hero-biome-strip" aria-label="Pisos altitudinales visibles en escena">
+        <span class="hero-biome-item"><i class="biome-swatch biome-swatch--flora" aria-hidden="true"></i>&lt; 3,600 m · Bosques y queñuales</span>
+        <span class="hero-biome-sep" aria-hidden="true"></span>
+        <span class="hero-biome-item"><i class="biome-swatch biome-swatch--snow" aria-hidden="true"></i>&gt; 4,200 m · Nieve y glaciares</span>
+      </div>
 
       <div class="hero-actions">
         <button id="btn-cinema-hero" class="btn-primary" type="button">
@@ -89,24 +95,35 @@
         </a>
       </div>
 
-      <button id="btn-hero-downscroll" class="hero-downscroll-cue" type="button" aria-label="Deslizar hacia el primer capítulo">
+      <button id="btn-hero-downscroll" class="hero-downscroll-cue" type="button" aria-label="Deslizar hacia el siguiente capítulo">
         <span class="hero-downscroll-track" aria-hidden="true">
           <span class="hero-downscroll-pulse"></span>
         </span>
-        <span class="hero-downscroll-label">o desliza</span>
+        <span class="hero-downscroll-label">desliza · 12 capítulos</span>
       </button>
     </div>
 
-    <div class="hero-attribution">Equipo IAlaMichi · Hackathon IA PUCP 2026</div>
+    <div id="hero-team-strip" class="hero-team-strip" aria-label="Integrantes del Equipo IAlaMichi">
+      <div class="hero-team-header">
+        <span class="hero-team-title">EQUIPO IALAMICHI</span>
+        <span class="hero-team-event">Hackathon IA PUCP 2026</span>
+      </div>
+      <ul id="hero-team-list" class="hero-team-list">
+        <li class="hero-team-member"><strong>Matias Dario Huerta Cruz</strong> <span>Líder</span></li>
+        <li class="hero-team-member"><strong>Verennise Mary Quispitongo León</strong></li>
+        <li class="hero-team-member"><strong>Paola Andrea Centeno Bazan</strong></li>
+        <li class="hero-team-member"><strong>César Alejandro Aarón Apcho Meneses</strong></li>
+      </ul>
+    </div>
   </section>
 
-  <!-- Panel Narrativo Izquierdo Colapsable (Capítulos 2 a 8) -->
+  <!-- Panel Narrativo Izquierdo Colapsable (Capítulos 2 a 12) -->
   <aside id="story-panel" class="story-panel" aria-label="Relato técnico de KallpaCOER">
     <div class="story-panel-head">
       <div class="story-panel-meta">
-        <span id="story-index" class="story-index">02 / 08</span>
+        <span id="story-index" class="story-index">02 / 12</span>
         <span class="story-index-sep" aria-hidden="true"></span>
-        <span id="story-section-label" class="story-section-label">PROBLEMÁTICA · 27 KM</span>
+        <span id="story-section-label" class="story-section-label">BIOMAS · COSTA A NEVADOS</span>
       </div>
       <button
         id="btn-panel-collapse"
@@ -120,12 +137,45 @@
     </div>
 
     <div class="story-panel-body">
-      <!-- Capítulo 2 — Problemática principal -->
+      <!-- Capítulo 2 — Gradiente Costa a Nevados (Biomas y Relieve SRTM) -->
       <article class="story-chapter" data-chapter="1" aria-hidden="true">
+        <h2 class="chapter-headline">De valles verdes a cumbres glaciares</h2>
+        <p class="chapter-copy">
+          En menos de 60 km el terreno sube de 115 m a 5,782 m. Los bosques de queñual y
+          pajonales conviven a minutos de los glaciares del Huascarán.
+        </p>
+
+        <div class="kpi-row">
+          <div class="kpi-cell">
+            <span class="kpi-value kpi-value--gold">5,667 m</span>
+            <span class="kpi-label">desnivel vertical SRTM</span>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-value">−4.14 °C</span>
+            <span class="kpi-label">gradiente por kilómetro</span>
+          </div>
+        </div>
+
+        <dl class="spec-table">
+          <div class="spec-row"><dt>VALLE (1.4–3.6 KM)</dt><dd>Queñuales, cultivos y Callejón</dd></div>
+          <div class="spec-row"><dt>PUNA (3.6–4.1 KM)</dt><dd>Ichu seco y laderas inflamables</dd></div>
+          <div class="spec-row"><dt>GLACIAR (&gt; 4.2 KM)</dt><dd>Nieve perpetua y lagunas turquesa</dd></div>
+        </dl>
+
+        <div class="chapter-footer">
+          <button class="btn-chapter-next" type="button" data-next-chapter="2">
+            <span>↓ Siguiente</span>
+            <span class="btn-chapter-next-hint">Ceguera GFS 27 km</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- Capítulo 3 — Problemática GFS 27 km -->
+      <article class="story-chapter" data-chapter="2" aria-hidden="true">
         <h2 class="chapter-headline">Un pronóstico ciego al relieve</h2>
         <p class="chapter-copy">
-          Entre valle y nevado el clima cambia +30 °C. El modelo global GFS (27 km) aplana
-          quebradas y cumbres en bloques borrosos.
+          El modelo global GFS divide Áncash en bloques de 27 km. Una sola celda mezcla valles
+          templados y paredes nevadas, borrando microclimas locales.
         </p>
 
         <div class="kpi-row">
@@ -138,11 +188,6 @@
             <span class="kpi-label">brecha térmica real</span>
           </div>
         </div>
-
-        <dl class="spec-table">
-          <div class="spec-row"><dt>GRILLA GFS → 3 KM</dt><dd>17×13 (221) → 70×35 (2,450)</dd></div>
-          <div class="spec-row"><dt>RELIEVE SRTM</dt><dd>115 m – 5,782 m · −4.14 °C/km</dd></div>
-        </dl>
 
         <figure class="chapter-diagram" aria-label="1 celda GFS de 27 km frente a 81 celdas locales de 3 km">
           <svg viewBox="0 0 340 74" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -164,76 +209,139 @@
           </svg>
         </figure>
 
-        <div class="chapter-footer">
-          <button class="btn-chapter-next" type="button" data-next-chapter="2">
-            <span>↓ Siguiente</span>
-            <span class="btn-chapter-next-hint">Impacto dual</span>
-          </button>
-        </div>
-      </article>
-
-      <!-- Capítulo 3 — Cómo afecta (Impacto Dual 24 h) -->
-      <article class="story-chapter" data-chapter="2" aria-hidden="true">
-        <h2 class="chapter-headline">Dos crisis cada 24 horas</h2>
-        <p class="chapter-copy">
-          En tardes secas GFS omite 100% de vientos fuertes y 99.4% de focos de incendio;
-          en madrugadas dispara falsas alarmas en valles.
-        </p>
-
-        <div class="kpi-row">
-          <div class="kpi-cell">
-            <span id="kpi-fire-omission" class="kpi-value kpi-value--fire">99.4%</span>
-            <span class="kpi-label">incendios omitidos GFS</span>
-          </div>
-          <div class="kpi-cell">
-            <span id="kpi-false-alarms" class="kpi-value kpi-value--frost">5,685</span>
-            <span class="kpi-label">falsas alarmas helada</span>
-          </div>
-        </div>
-
-        <figure class="chapter-diagram" aria-label="Ciclo diario de 24 horas entre helada nocturna e incendio vespertino">
-          <svg viewBox="0 0 340 78" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <line x1="8" y1="40" x2="332" y2="40" stroke="rgba(255,255,255,0.14)" stroke-width="1" />
-            <line x1="88" y1="10" x2="88" y2="66" stroke="rgba(92,166,216,0.28)" stroke-dasharray="2 3" />
-            <line x1="252" y1="10" x2="252" y2="66" stroke="rgba(196,66,38,0.32)" stroke-dasharray="2 3" />
-            <path class="svg-draw-path" pathLength="100" d="M8 40 C 36 40, 54 66, 88 66 C 122 66, 146 40, 170 40" stroke="#5CA6D8" stroke-width="1.6" fill="none" />
-            <rect x="85" y="63" width="6" height="6" fill="#5CA6D8" />
-            <path class="svg-draw-path" pathLength="100" d="M170 40 C 196 40, 218 12, 252 12 C 286 12, 306 40, 332 40" stroke="#C44226" stroke-width="1.6" fill="none" />
-            <rect x="249" y="9" width="6" height="6" fill="#C44226" />
-            <text x="88" y="22" text-anchor="middle" fill="#5CA6D8" font-family="JetBrains Mono, monospace" font-size="8.5" letter-spacing="1">04:00 · HELADA</text>
-            <text x="252" y="62" text-anchor="middle" fill="#C44226" font-family="JetBrains Mono, monospace" font-size="8.5" letter-spacing="1">15:00 · INCENDIO</text>
-          </svg>
-        </figure>
-
         <dl class="spec-table">
-          <div class="spec-row"><dt>VIENTO ≥ 8 M/S</dt><dd>100% omitido por GFS 27 km</dd></div>
-          <div class="spec-row"><dt>CHACAS / CHAVÍN</dt><dd>181 h falsas (T mín real +2.2 °C)</dd></div>
+          <div class="spec-row"><dt>GRILLA GLOBAL → LOCAL</dt><dd>17×13 (221) → 70×35 (2,450)</dd></div>
         </dl>
 
         <div class="chapter-footer">
           <button class="btn-chapter-next" type="button" data-next-chapter="3">
             <span>↓ Siguiente</span>
-            <span class="btn-chapter-next-hint">Arquitectura IA</span>
+            <span class="btn-chapter-next-hint">Helada nocturna</span>
           </button>
         </div>
       </article>
 
-      <!-- Capítulo 4 — Solución: Arquitectura IA FiLM + Switch en vivo + Equipo IAlaMichi -->
+      <!-- Capítulo 4 — Helada Real Nocturna (IHA) -->
       <article class="story-chapter" data-chapter="3" aria-hidden="true">
+        <h2 class="chapter-headline">Madrugadas bajo cero en alta puna</h2>
+        <p class="chapter-copy">
+          Entre las 03:00 y 06:00 PET el aire frío desciende por quebradas despejadas. A 3 km
+          distinguimos helada negra seca de escarcha blanca sobre cultivos.
+        </p>
+
+        <div class="kpi-row">
+          <div class="kpi-cell">
+            <span id="kpi-frost-min" class="kpi-value kpi-value--frost">−5.4 °C</span>
+            <span class="kpi-label">mínima real detectada</span>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-value">IHA</span>
+            <span class="kpi-label">T 2m + rocío + Wind Chill</span>
+          </div>
+        </div>
+
+        <dl class="spec-table">
+          <div class="spec-row"><dt>HELADA NEGRA</dt><dd>T ≤ 0 °C con humedad baja (daño celular)</dd></div>
+          <div class="spec-row"><dt>HORA CRÍTICA</dt><dd>04:00 – 06:00 PET (cielo despejado)</dd></div>
+        </dl>
+
+        <div class="chapter-footer">
+          <button class="btn-chapter-next" type="button" data-next-chapter="4">
+            <span>↓ Siguiente</span>
+            <span class="btn-chapter-next-hint">Falsas alarmas</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- Capítulo 5 — Falsas Alarmas en Valles Poblados -->
+      <article class="story-chapter" data-chapter="4" aria-hidden="true">
+        <h2 class="chapter-headline">El fin de las falsas alarmas en valles</h2>
+        <p class="chapter-copy">
+          Al promediar alturas, GFS proyecta frío glaciar sobre pueblos templados. El modelo
+          local rescata la temperatura real de Chacas, Chavín y Caraz.
+        </p>
+
+        <div class="kpi-row">
+          <div class="kpi-cell">
+            <span id="kpi-false-alarms" class="kpi-value kpi-value--frost">5,685</span>
+            <span class="kpi-label">falsas alarmas eliminadas</span>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-value kpi-value--gold">+2.2 °C</span>
+            <span class="kpi-label">mínima real en Chacas</span>
+          </div>
+        </div>
+
+        <dl class="spec-table">
+          <div class="spec-row"><dt>CHACAS / CHAVÍN</dt><dd>181 h falsas descartadas por relieve</dd></div>
+          <div class="spec-row"><dt>BENEFICIO DIRECTO</dt><dd>Evita fatiga de alerta en agricultores</dd></div>
+        </dl>
+
+        <div class="chapter-footer">
+          <button class="btn-chapter-next" type="button" data-next-chapter="5">
+            <span>↓ Siguiente</span>
+            <span class="btn-chapter-next-hint">Incendios vespertinos</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- Capítulo 6 — Tarde Seca e Incendios IFIA -->
+      <article class="story-chapter" data-chapter="5" aria-hidden="true">
+        <h2 class="chapter-headline">Tardes secas y ráfagas invisibles</h2>
+        <p class="chapter-copy">
+          Al caer la humedad bajo 25% y acelerarse el viento quebrada arriba, GFS suaviza las
+          ráfagas y omite casi todos los focos críticos de incendio.
+        </p>
+
+        <div class="kpi-row">
+          <div class="kpi-cell">
+            <span id="kpi-fire-omission" class="kpi-value kpi-value--fire">99.4%</span>
+            <span class="kpi-label">focos omitidos por GFS</span>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-value kpi-value--gold">100%</span>
+            <span class="kpi-label">vientos ≥ 8 m/s omitidos</span>
+          </div>
+        </div>
+
+        <figure class="chapter-diagram" aria-label="Ciclo diario de 24 horas entre helada nocturna e incendio vespertino">
+          <svg viewBox="0 0 340 76" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="8" y1="38" x2="332" y2="38" stroke="rgba(255,255,255,0.14)" stroke-width="1" />
+            <line x1="88" y1="8" x2="88" y2="64" stroke="rgba(92,166,216,0.28)" stroke-dasharray="2 3" />
+            <line x1="252" y1="8" x2="252" y2="64" stroke="rgba(196,66,38,0.32)" stroke-dasharray="2 3" />
+            <path class="svg-draw-path" pathLength="100" d="M8 38 C 36 38, 54 64, 88 64 C 122 64, 146 38, 170 38" stroke="#5CA6D8" stroke-width="1.6" fill="none" />
+            <rect x="85" y="61" width="6" height="6" fill="#5CA6D8" />
+            <path class="svg-draw-path" pathLength="100" d="M170 38 C 196 38, 218 10, 252 10 C 286 10, 306 38, 332 38" stroke="#C44226" stroke-width="1.6" fill="none" />
+            <rect x="249" y="7" width="6" height="6" fill="#C44226" />
+            <text x="88" y="20" text-anchor="middle" fill="#5CA6D8" font-family="JetBrains Mono, monospace" font-size="8.5" letter-spacing="1">04:00 · HELADA</text>
+            <text x="252" y="60" text-anchor="middle" fill="#C44226" font-family="JetBrains Mono, monospace" font-size="8.5" letter-spacing="1">15:00 · INCENDIO</text>
+          </svg>
+        </figure>
+
+        <div class="chapter-footer">
+          <button class="btn-chapter-next" type="button" data-next-chapter="6">
+            <span>↓ Siguiente</span>
+            <span class="btn-chapter-next-hint">Red neuronal FiLM</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- Capítulo 7 — Arquitectura IA FiLM + Switch Interactivo en Vivo -->
+      <article class="story-chapter" data-chapter="6" aria-hidden="true">
         <h2 class="chapter-headline">Downscaling 3 km en milisegundos</h2>
         <p class="chapter-copy">
-          <code>AndesResUNetFiLM</code> fusiona GFS 27 km con relieve SRTM y modulación horaria
-          para reconstruir <code>RH, T, U, V</code> quebrada por quebrada.
+          <code>AndesResUNetFiLM</code> fusiona GFS con topografía SRTM y fase horaria UTC para
+          reconstruir <code>RH, T, U, V</code> quebrada por quebrada sin clúster WRF.
         </p>
 
         <div class="kpi-row">
           <div class="kpi-cell">
             <span class="kpi-value kpi-value--gold">3 km</span>
-            <span class="kpi-label">resolución física local</span>
+            <span class="kpi-label">malla local reconstruida</span>
           </div>
           <div class="kpi-cell">
             <span id="kpi-infer-time" class="kpi-value">&lt; 0.2 s</span>
-            <span class="kpi-label">inferencia 24 h vs horas WRF</span>
+            <span class="kpi-label">inferencia 24 h en CPU</span>
           </div>
         </div>
 
@@ -247,42 +355,30 @@
         </div>
 
         <dl class="spec-table">
-          <div class="spec-row"><dt>ARQUITECTURA</dt><dd>ResUNet + FiLM UTC + GFS-Gate</dd></div>
+          <div class="spec-row"><dt>ARQUITECTURA</dt><dd>ResUNet + FiLM UTC + 00Z Gate</dd></div>
           <div class="spec-row"><dt>PESOS</dt><dd id="spec-weights">655k params · 4.15 MB</dd></div>
         </dl>
 
-        <!-- Créditos del Equipo IAlaMichi -->
-        <div class="team-credits">
-          <h3 class="team-credits-heading">EQUIPO IALAMICHI</h3>
-          <ul id="team-grid" class="team-grid">
-            <li class="team-member">Matias Dario Huerta Cruz · líder</li>
-            <li class="team-member">Verennise Mary Quispitongo León</li>
-            <li class="team-member">Paola Andrea Centeno Bazan</li>
-            <li class="team-member">César Alejandro Aarón Apcho Meneses</li>
-          </ul>
-        </div>
-
         <div class="chapter-footer">
-          <button class="btn-chapter-next" type="button" data-next-chapter="4">
+          <button class="btn-chapter-next" type="button" data-next-chapter="7">
             <span>↓ Siguiente</span>
-            <span class="btn-chapter-next-hint">Física 3 km</span>
+            <span class="btn-chapter-next-hint">Física y viento</span>
           </button>
         </div>
       </article>
 
-      <!-- Capítulo 5 — Física Acoplada 3 km (IFIA & IHA) -->
-      <article class="story-chapter" data-chapter="4" aria-hidden="true">
+      <!-- Capítulo 8 — Física Acoplada y Corrientes de Viento -->
+      <article class="story-chapter" data-chapter="7" aria-hidden="true">
         <h2 class="chapter-headline">Física acoplada en cada quebrada</h2>
         <p class="chapter-copy">
-          Las 4 variables predichas alimentan ecuaciones de propagación ladera arriba y
-          clasificación de helada negra frente a escarcha.
+          Las cuatro variables alimentan ecuaciones de déficit de vapor, empuje eólico ladera
+          arriba y máscara glaciar para descartar roca desnuda y nieve.
         </p>
 
         <dl class="spec-table">
-          <div class="spec-row"><dt>IFIA (INCENDIO)</dt><dd>VPD(T,RH) + (U,V)·∇DEM + fuel</dd></div>
-          <div class="spec-row"><dt>IHA (HELADA)</dt><dd>T 2m + Td Magnus + Wind Chill</dd></div>
-          <div class="spec-row"><dt>MÁSCARA GLACIAR</dt><dd>Combustible ≤ 4,850 m snm</dd></div>
-          <div class="spec-row"><dt>FLUJO EN ESCENA</dt><dd>540 estelas (U, V) + curvas 500 m</dd></div>
+          <div class="spec-row"><dt>IFIA (FUEGO)</dt><dd>VPD(T,RH) + (U,V)·∇DEM + fuel</dd></div>
+          <div class="spec-row"><dt>MÁSCARA GLACIAR</dt><dd>Combustible nulo &gt; 4,850 m</dd></div>
+          <div class="spec-row"><dt>CORRIENTES 3D</dt><dd>540 estelas (U, V) + curvas 500 m</dd></div>
         </dl>
 
         <figure class="chapter-diagram" aria-label="Acoplamiento de variables físicas RH, T, U, V y DEM">
@@ -300,25 +396,25 @@
         </figure>
 
         <div class="chapter-footer">
-          <button class="btn-chapter-next" type="button" data-next-chapter="5">
+          <button class="btn-chapter-next" type="button" data-next-chapter="8">
             <span>↓ Siguiente</span>
-            <span class="btn-chapter-next-hint">Validación 00 UTC</span>
+            <span class="btn-chapter-next-hint">Hallazgo 00 UTC</span>
           </button>
         </div>
       </article>
 
-      <!-- Capítulo 6 — Rigor Científico: Validación & Hallazgo 00:00 UTC -->
-      <article class="story-chapter" data-chapter="5" aria-hidden="true">
+      <!-- Capítulo 9 — Rigor Científico: Spin-Up WRF 00:00 UTC -->
+      <article class="story-chapter" data-chapter="8" aria-hidden="true">
         <h2 class="chapter-headline">Hallazgo WRF 00:00 UTC</h2>
         <p class="chapter-copy">
-          Detectamos que a las 00:00 UTC (19:00 PET) WRF se reinicializa desde GFS con
-          gradiente espacial 8.4× menor, y lo modelamos con un gate explícito.
+          A las 00:00 UTC (19:00 PET) el simulador físico se reinicializa desde GFS con
+          gradiente espacial 8.4× menor; lo capturamos con una compuerta residual dedicada.
         </p>
 
         <div class="kpi-row">
           <div class="kpi-cell">
             <span class="kpi-value kpi-value--frost">0.968</span>
-            <span class="kpi-label">r(U) en spin-up 00 UTC</span>
+            <span class="kpi-label">r(U) en reinicio 00 UTC</span>
           </div>
           <div class="kpi-cell">
             <span class="kpi-value kpi-value--gold">8.4×</span>
@@ -327,42 +423,73 @@
         </div>
 
         <dl class="spec-table">
-          <div class="spec-row"><dt>VALIDACIÓN TEMPORAL</dt><dd>Bloque contiguo Jun 16–30 (0 fuga)</dd></div>
-          <div class="spec-row"><dt>GATE HORARIO</dt><dd>FiLM UTC + compuerta residual 00Z</dd></div>
+          <div class="spec-row"><dt>CORTE TEMPORAL</dt><dd>Bloque contiguo Jun 16–30 (0 fuga)</dd></div>
           <div class="spec-row"><dt>REFERENCIA</dt><dd>AIRE-ANDINO (Carhuancho et al., 2025)</dd></div>
         </dl>
 
         <div class="chapter-footer">
-          <button class="btn-chapter-next" type="button" data-next-chapter="6">
+          <button class="btn-chapter-next" type="button" data-next-chapter="9">
             <span>↓ Siguiente</span>
-            <span class="btn-chapter-next-hint">Despacho COER</span>
+            <span class="btn-chapter-next-hint">Simulador Yungay</span>
           </button>
         </div>
       </article>
 
-      <!-- Capítulo 7 — Cómo aplicarla (Despacho COER + Simulador + Quechua) -->
-      <article class="story-chapter" data-chapter="6" aria-hidden="true">
+      <!-- Capítulo 10 — Simulador de Propagación 3D (+6 h en Yungay) -->
+      <article class="story-chapter" data-chapter="9" aria-hidden="true">
+        <h2 class="chapter-headline">Simulador de fuego a 6 horas</h2>
+        <p class="chapter-copy">
+          El 24 de junio de 2024 a las 16:00 PET en Yungay, el viento canalizado proyecta un
+          frente 20× mayor que el estimado con el pronóstico global.
+        </p>
+
+        <div class="kpi-row">
+          <div class="kpi-cell">
+            <span class="kpi-value kpi-value--fire">3,374 ha</span>
+            <span class="kpi-label">proyección 3 km (+6 h)</span>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-value">165 ha</span>
+            <span class="kpi-label">subestimación GFS 27 km</span>
+          </div>
+        </div>
+
+        <dl class="spec-table">
+          <div class="spec-row"><dt>HORIZONTES</dt><dd>Frentes dinámicos +1 h · +3 h · +6 h</dd></div>
+          <div class="spec-row"><dt>INTERACCIÓN</dt><dd>Clic libre sobre cualquier ladera en /app</dd></div>
+        </dl>
+
+        <div class="chapter-footer">
+          <button class="btn-chapter-next" type="button" data-next-chapter="10">
+            <span>↓ Siguiente</span>
+            <span class="btn-chapter-next-hint">Red COER / SERNANP</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- Capítulo 11 — Red de Despacho COER / SERNANP -->
+      <article class="story-chapter" data-chapter="10" aria-hidden="true">
         <h2 class="chapter-headline">De dato global a despacho COER</h2>
 
         <ol class="step-list">
           <li class="step-item">
-            <span class="step-lead"><span class="step-lead-num">01</span> · Ingesta viva:</span>
-            Open-Meteo GFS automático con caché local sin API keys.
+            <span class="step-lead"><span class="step-lead-num">01</span> · Ingesta directa:</span>
+            Open-Meteo GFS automático con respaldo local sin claves externas.
           </li>
           <li class="step-item">
-            <span class="step-lead"><span class="step-lead-num">02</span> · Simulador +1/+3/+6h:</span>
-            Un clic en el relieve 3D propaga el frente de fuego y estima ETA.
+            <span class="step-lead"><span class="step-lead-num">02</span> · Priorización:</span>
+            18 distritos y quebradas PNH vinculados a las 9 bases más cercanas.
           </li>
           <li class="step-item">
-            <span class="step-lead"><span class="step-lead-num">03</span> · Alerta inclusiva:</span>
-            Boletín COER, GeoJSON/CSV y audio Español + Quechua Ancashino.
+            <span class="step-lead"><span class="step-lead-num">03</span> · Salida operativa:</span>
+            Boletín técnico `.TXT`, matriz `.CSV` y capas `.GEOJSON` listas para SIG.
           </li>
         </ol>
 
         <div class="kpi-row">
           <div class="kpi-cell">
             <span class="kpi-value">18</span>
-            <span class="kpi-label">distritos y quebradas PNH</span>
+            <span class="kpi-label">sectores monitoreados</span>
           </div>
           <div class="kpi-cell">
             <span id="kpi-bases-count" class="kpi-value kpi-value--gold">9</span>
@@ -371,25 +498,25 @@
         </div>
 
         <div class="chapter-footer">
-          <button class="btn-chapter-next" type="button" data-next-chapter="7">
+          <button class="btn-chapter-next" type="button" data-next-chapter="11">
             <span>↓ Siguiente</span>
-            <span class="btn-chapter-next-hint">Beneficios</span>
+            <span class="btn-chapter-next-hint">Horizonte Áncash</span>
           </button>
         </div>
       </article>
 
-      <!-- Capítulo 8 — Beneficios + Cierre -->
-      <article class="story-chapter" data-chapter="7" aria-hidden="true">
+      <!-- Capítulo 12 — Amanecer y Cierre Operativo -->
+      <article class="story-chapter" data-chapter="11" aria-hidden="true">
         <h2 class="chapter-headline">Prevención precisa para Áncash</h2>
         <p class="chapter-copy">
-          Brigadas desplegadas a tiempo, fin de la fatiga por falsas alarmas y un motor
-          ligero, offline y escalable a toda la sierra peruana.
+          Brigadas desplegadas antes del desborde, comunidades libres de falsas alarmas y un
+          motor liviano, offline y replicable a toda la sierra andina.
         </p>
 
         <div class="kpi-row">
           <div class="kpi-cell">
             <span id="kpi-wind-visible" class="kpi-value kpi-value--gold">100%</span>
-            <span class="kpi-label">vientos ≥8 m/s visibles</span>
+            <span class="kpi-label">ráfagas ≥ 8 m/s visibles</span>
           </div>
           <div class="kpi-cell">
             <span id="kpi-weights-mb" class="kpi-value">4.15 MB</span>
@@ -421,38 +548,54 @@
     <span>Relato</span>
   </button>
 
-  <!-- Riel silencioso derecho de 8 capítulos -->
+  <!-- Riel silencioso derecho de 12 capítulos -->
   <nav id="chapter-rail" class="chapter-rail" aria-label="Navegación por capítulos">
     <button class="rail-tick is-active" type="button" data-chapter="0" aria-label="Capítulo 1: KallpaCOER" aria-current="step">
       <span class="rail-tooltip">01 · KallpaCOER</span>
       <span class="rail-line" aria-hidden="true"></span>
     </button>
-    <button class="rail-tick" type="button" data-chapter="1" aria-label="Capítulo 2: Problemática 27 km">
-      <span class="rail-tooltip">02 · Problemática</span>
+    <button class="rail-tick" type="button" data-chapter="1" aria-label="Capítulo 2: Costa a Nevados">
+      <span class="rail-tooltip">02 · Biomas</span>
       <span class="rail-line" aria-hidden="true"></span>
     </button>
-    <button class="rail-tick" type="button" data-chapter="2" aria-label="Capítulo 3: Impacto Dual">
-      <span class="rail-tooltip">03 · Impacto Dual</span>
+    <button class="rail-tick" type="button" data-chapter="2" aria-label="Capítulo 3: GFS 27 km">
+      <span class="rail-tooltip">03 · GFS 27 km</span>
       <span class="rail-line" aria-hidden="true"></span>
     </button>
-    <button class="rail-tick" type="button" data-chapter="3" aria-label="Capítulo 4: Arquitectura IA">
-      <span class="rail-tooltip">04 · Arquitectura IA</span>
+    <button class="rail-tick" type="button" data-chapter="3" aria-label="Capítulo 4: Helada IHA">
+      <span class="rail-tooltip">04 · Helada IHA</span>
       <span class="rail-line" aria-hidden="true"></span>
     </button>
-    <button class="rail-tick" type="button" data-chapter="4" aria-label="Capítulo 5: Física 3 km">
-      <span class="rail-tooltip">05 · Física 3 km</span>
+    <button class="rail-tick" type="button" data-chapter="4" aria-label="Capítulo 5: Falsas Alarmas">
+      <span class="rail-tooltip">05 · Falsas Alarmas</span>
       <span class="rail-line" aria-hidden="true"></span>
     </button>
-    <button class="rail-tick" type="button" data-chapter="5" aria-label="Capítulo 6: Validación 00 UTC">
-      <span class="rail-tooltip">06 · Hallazgo 00 UTC</span>
+    <button class="rail-tick" type="button" data-chapter="5" aria-label="Capítulo 6: Incendios IFIA">
+      <span class="rail-tooltip">06 · Incendios IFIA</span>
       <span class="rail-line" aria-hidden="true"></span>
     </button>
-    <button class="rail-tick" type="button" data-chapter="6" aria-label="Capítulo 7: Despacho COER">
-      <span class="rail-tooltip">07 · Despacho COER</span>
+    <button class="rail-tick" type="button" data-chapter="6" aria-label="Capítulo 7: Red FiLM 3 km">
+      <span class="rail-tooltip">07 · Red FiLM</span>
       <span class="rail-line" aria-hidden="true"></span>
     </button>
-    <button class="rail-tick" type="button" data-chapter="7" aria-label="Capítulo 8: Beneficios">
-      <span class="rail-tooltip">08 · Beneficios</span>
+    <button class="rail-tick" type="button" data-chapter="7" aria-label="Capítulo 8: Física y Viento">
+      <span class="rail-tooltip">08 · Física 3 km</span>
+      <span class="rail-line" aria-hidden="true"></span>
+    </button>
+    <button class="rail-tick" type="button" data-chapter="8" aria-label="Capítulo 9: Spin-Up 00 UTC">
+      <span class="rail-tooltip">09 · 00 UTC</span>
+      <span class="rail-line" aria-hidden="true"></span>
+    </button>
+    <button class="rail-tick" type="button" data-chapter="9" aria-label="Capítulo 10: Simulador +6 h">
+      <span class="rail-tooltip">10 · Simulador +6h</span>
+      <span class="rail-line" aria-hidden="true"></span>
+    </button>
+    <button class="rail-tick" type="button" data-chapter="10" aria-label="Capítulo 11: Red COER">
+      <span class="rail-tooltip">11 · Red COER</span>
+      <span class="rail-line" aria-hidden="true"></span>
+    </button>
+    <button class="rail-tick" type="button" data-chapter="11" aria-label="Capítulo 12: Horizonte Áncash">
+      <span class="rail-tooltip">12 · Horizonte</span>
       <span class="rail-line" aria-hidden="true"></span>
     </button>
   </nav>
@@ -477,7 +620,7 @@
     </div>
     <div class="telem-col">
       <span class="telem-label">CAPÍTULO</span>
-      <span id="telem-chapter" class="telem-val telem-val--gold">01 / 08</span>
+      <span id="telem-chapter" class="telem-val telem-val--gold">01 / 12</span>
     </div>
   </aside>
 
@@ -490,7 +633,7 @@
   <!-- Barras cinematográficas de modo Recorrido -->
   <div class="cinema-bar cinema-bar--top" aria-hidden="true">
     <span class="cinema-title-stamp"><strong>KALLPACOER</strong> · RECORRIDO TÉCNICO 3 KM</span>
-    <span id="cinema-chapter-label" class="cinema-title-stamp">01 / 08 · EXPEDICIÓN 3 KM</span>
+    <span id="cinema-chapter-label" class="cinema-title-stamp">01 / 12 · ALBA · EXPEDICIÓN 3 KM</span>
   </div>
 
   <div class="cinema-bar cinema-bar--bottom" role="region" aria-label="Controles del recorrido guiado">
@@ -505,24 +648,28 @@
         value="0"
         aria-label="Línea de tiempo del recorrido"
       />
-      <span id="cinema-time" class="cinema-time">00:00 / 00:42</span>
+      <span id="cinema-time" class="cinema-time">00:00 / 00:58</span>
       <button id="btn-cinema-audio" class="cinema-btn" type="button" aria-pressed="false">Audio: ON</button>
       <button id="btn-cinema-exit" class="cinema-btn cinema-btn--exit" type="button">Salir [ESC]</button>
     </div>
   </div>
 
-  <!-- Pista de scroll vertical (840vh para 8 paradas fluidas) -->
+  <!-- Pista de scroll vertical (1240vh para 12 paradas fluidas) -->
   <main class="scroll-track" aria-hidden="true">
     <div id="cap-1" class="chapter-anchor" style="top: 0%;"></div>
-    <div id="cap-2" class="chapter-anchor" style="top: 17%;"></div>
-    <div id="cap-3" class="chapter-anchor" style="top: 30%;"></div>
-    <div id="cap-4" class="chapter-anchor" style="top: 43%;"></div>
-    <div id="cap-5" class="chapter-anchor" style="top: 56%;"></div>
-    <div id="cap-6" class="chapter-anchor" style="top: 70%;"></div>
-    <div id="cap-7" class="chapter-anchor" style="top: 82%;"></div>
-    <div id="cap-8" class="chapter-anchor" style="top: 95%;"></div>
+    <div id="cap-2" class="chapter-anchor" style="top: 12%;"></div>
+    <div id="cap-3" class="chapter-anchor" style="top: 20.5%;"></div>
+    <div id="cap-4" class="chapter-anchor" style="top: 29%;"></div>
+    <div id="cap-5" class="chapter-anchor" style="top: 37.5%;"></div>
+    <div id="cap-6" class="chapter-anchor" style="top: 46%;"></div>
+    <div id="cap-7" class="chapter-anchor" style="top: 54.5%;"></div>
+    <div id="cap-8" class="chapter-anchor" style="top: 63%;"></div>
+    <div id="cap-9" class="chapter-anchor" style="top: 71%;"></div>
+    <div id="cap-10" class="chapter-anchor" style="top: 79.5%;"></div>
+    <div id="cap-11" class="chapter-anchor" style="top: 88%;"></div>
+    <div id="cap-12" class="chapter-anchor" style="top: 96.5%;"></div>
   </main>
 
-  <script type="module" src="/static/landing.js?v=20261208c"></script>
+  <script type="module" src="/static/landing.js?v=20261209a"></script>
 </body>
 </html>

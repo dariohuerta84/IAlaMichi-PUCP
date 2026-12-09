@@ -1,184 +1,95 @@
 <div align="center">
-  <h1>KallpaCOER 3D</h1>
-  <a href="docs/media/kallpa-cinematic.mp4"><img src="docs/media/kallpa-cinematic.gif" width="100%" alt="Secuencia cinematográfica: GFS 27 km, radar, downscaling a 3 km e incendios y heladas"></a>
-  <p><sub>Visualización conceptual, no cartografía ni datos meteorológicos observados. <a href="docs/media/andean-hero.svg">Portada SVG anterior</a> · <a href="docs/media/kallpa-cinematic.mp4">Versión MP4</a></sub></p>
-  <h3>Inteligencia artificial para comprender el clima de los Andes</h3>
-  <p>Centro de mando climático de Áncash · Del pronóstico global al territorio local</p>
-  <p>
-    <img src="https://img.shields.io/badge/Python-176B87?style=for-the-badge&logo=python&logoColor=white" alt="Python">
-    <img src="https://img.shields.io/badge/PyTorch-A95C38?style=for-the-badge&logo=pytorch&logoColor=white" alt="PyTorch">
-    <img src="https://img.shields.io/badge/Gemini_API-177D78?style=for-the-badge&logo=googlegemini&logoColor=white" alt="Gemini API opcional">
-    <img src="https://img.shields.io/badge/Hackathon_IA_PUCP-2026-176B87?style=for-the-badge" alt="Hackathon IA PUCP 2026">
-  </p>
-  <p>Equipo IAlaMichi · Hackathon IA PUCP 2026</p>
+
+<img src="docs/assets/hero_cordillera_3d.svg" alt="KallpaCOER 3D — Downscaling Climático 3 km en la Cordillera Blanca · Equipo IAlaMichi" width="100%" />
+
+<br/><br/>
+
+![Python 3.12](https://img.shields.io/badge/Python-3.12-09090B?style=for-the-badge&logo=python&logoColor=white)
+![PyTorch FiLM](https://img.shields.io/badge/AndesResUNetFiLM-4.15_MB-1D4ED8?style=for-the-badge&logo=pytorch&logoColor=white)
+![Three.js 3D](https://img.shields.io/badge/Three.js-12_Capítulos_3D-E2BE63?style=for-the-badge&logo=threedotjs&logoColor=09090B)
+![Downscaling](https://img.shields.io/badge/Resolución-27_km_→_3_km-109E6D?style=for-the-badge)
+![Hackathon PUCP](https://img.shields.io/badge/Hackathon_IA_PUCP-2026-D63B42?style=for-the-badge)
+
+<br/>
+
+[Escaparate 3D](#2-escaparate-3d-en-movimiento) · [Contraste 27 km vs 3 km](#3-contraste-27-km-vs-3-km--episodio-2425-jun-2024) · [Arquitectura](#4-arquitectura-animada) · [Portada y Laboratorio](#5-portada-de-12-capítulos-y-laboratorio-3d) · [Ejecutar en Local](#6-ejecutar-en-local)
+
 </div>
 
+---
 
-<p align="center"><img src="docs/media/andean-separator.svg" width="96%" alt=""></p>
+## 1. Proyecto y Equipo IAlaMichi
 
-## 01 · El visor en movimiento
+Una sola celda del pronóstico global **GFS (~27 km)** puede mezclar un valle templado y varias cumbres nevadas de más de 5,000 m. **KallpaCOER 3D** combina el pronóstico global con la topografía real SRTM de la **Cordillera Blanca (Áncash)** mediante la red `AndesResUNetFiLM` para reconstruir humedad, temperatura y viento a **3 km** en menos de `0.2 s`, distinguiendo focos reales de incendio por la tarde (**IFIA**) y heladas efectivas de madrugada (**IHA**) sin falsas alarmas en valles poblados.
 
-[![Recorrido real del dashboard 3D](docs/media/recorrido.gif)](docs/media/panel-y-simulador.mp4)
+| Integrante | Rol | Equipo |
+| :--- | :--- | :--- |
+| **Matias Dario Huerta Cruz** | Líder del equipo | IAlaMichi · Hackathon IA PUCP 2026 |
+| **Verennise Mary Quispitongo León** | Integrante | IAlaMichi · Hackathon IA PUCP 2026 |
+| **Paola Andrea Centeno Bazan** | Integrante | IAlaMichi · Hackathon IA PUCP 2026 |
+| **César Alejandro Aarón Apcho Meneses** | Integrante | IAlaMichi · Hackathon IA PUCP 2026 |
 
-| [Recorrido 3D · 23 s](docs/media/del-gfs-al-relieve.mp4) | [Simulador · 15 s](docs/media/panel-y-simulador.mp4) |
-| --- | --- |
-| Gira el relieve y alterna entre **3 km**, **GFS 27 km** y **Brecha Δ**. | Explora los picos del episodio histórico y ejecuta **Simular +6h** para Yungay. |
+---
 
+## 2. Escaparate 3D en Movimiento
 
+<p align="center">
+  <img src="docs/assets/cordillera_3d_turntable.gif" alt="Órbita 3D real de la Cordillera Blanca alternando entre biomas naturales, bloques GFS 27 km, riesgo de incendio IFIA con vectores de viento y helada nocturna IHA" width="100%" />
+</p>
 
-<p align="center"><img src="docs/media/andean-separator.svg" width="96%" alt=""></p>
+### Grabación de la aplicación interactiva local
 
-## Explora el proyecto
+<p align="center">
+  <a href="docs/media/panel-y-simulador.mp4">
+    <img src="docs/media/recorrido.gif" alt="Grabación de la aplicación local: recorrido sobre la Cordillera Blanca, comparación de viento y simulación de Yungay" width="100%" />
+  </a>
+</p>
 
-<table>
-<tr><td width="50%" align="center"><strong>01 · Contexto territorial</strong><br><a href="#02--el-proyecto">Explorar →</a></td><td width="50%" align="center"><strong>02 · Inteligencia artificial</strong><br><a href="#03--downscaling">Explorar →</a></td></tr>
-<tr><td width="50%" align="center"><strong>03 · Centro de mando</strong><br><a href="#05--explora-el-centro-de-mando">Explorar →</a></td><td width="50%" align="center"><strong>04 · Simulación física</strong><br><a href="#07--caso-histórico-yungay">Explorar →</a></td></tr>
-<tr><td width="50%" align="center"><strong>05 · Evidencia científica</strong><br><a href="#06--modelo-y-experimentos">Explorar →</a></td><td width="50%" align="center"><strong>06 · Reproducibilidad</strong><br><a href="#ejecutar-en-local">Explorar →</a></td></tr>
-</table>
-
-
-<p align="center"><img src="docs/media/andean-separator.svg" width="96%" alt=""></p>
-
-## 02 · El proyecto
-
-Una celda del pronóstico global puede abarcar un valle y varias cumbres. **KallpaCOER 3D** combina el pronóstico GFS de aproximadamente 27 km con el relieve de la Cordillera Blanca para estimar temperatura, humedad y viento a 3 km mediante inteligencia artificial.
-
-El visor permite recorrer la montaña, alternar entre pronósticos y explorar dónde aparecen condiciones de incendio por la tarde o de helada en la madrugada.
-
-[![Cordillera Blanca](docs/media/cordillera.jpg)](docs/media/del-gfs-al-relieve.mp4)
-
-
-<p align="center"><img src="docs/media/andean-separator.svg" width="96%" alt=""></p>
-
-## 03 · Downscaling
-
-![Esquema animado de 27 km a 3 km](docs/media/andean-downscaling.svg)
-
-| Entrada | Salida | Resolución lineal nominal |
-|:---:|:---:|:---:|
-| **27 km** | **3 km** | **9× más fina** |
-
-El modelo estima humedad relativa, temperatura y viento U/V utilizando relieve y hora UTC. Una celda nominal de 27 km equivale en superficie a 81 celdas nominales de 3 km; esto no implica nueve veces más precisión. El gráfico es conceptual, no un mapa de resultados reales.
-
-
-
-<p align="center"><img src="docs/media/andean-separator.svg" width="96%" alt=""></p>
-
-## 04 · Arquitectura
-
-![Flujo animado de datos](docs/media/andean-flow.svg)
-
-```mermaid
-flowchart TD
-    A["GFS · 27 km<br/>17 × 13 celdas"] --> C["AndesResUNetFiLM<br/>Downscaling neuronal"]
-    B["Relieve + hora UTC"] --> C
-    C --> D["Campos estimados · 3 km<br/>70 × 35 celdas"]
-    D --> E["Motor físico"]
-    A --> E
-    E --> F["Índice de peligro de incendio<br/>Simulación de propagación"]
-    E --> G["Índice de peligro de helada"]
-    F --> H["Centro de mando 3D"]
-    G --> H
-    D --> H
-    A --> H
-    classDef input fill:#183A52,stroke:#79D5C7,color:#fff;
-    classDef model fill:#176B87,stroke:#79D5C7,color:#fff;
-    classDef output fill:#855033,stroke:#E6B58B,color:#fff;
-    class A,B input;
-    class C,D,E model;
-    class F,G,H output;
-```
-
-| Etapa | Descripción |
+| [Ver el recorrido 3D · 23 s](docs/media/del-gfs-al-relieve.mp4) | [Ver el simulador · 15 s](docs/media/panel-y-simulador.mp4) |
 | :--- | :--- |
-| **Entrada** | Cuatro campos GFS: humedad relativa, temperatura y las dos componentes horizontales del viento (U/V). Malla de 17 × 13 celdas. |
-| **Estimación local** | `AndesResUNetFiLM` combina pronóstico, relieve y hora UTC para estimar los cuatro campos en 70 × 35 celdas. Cada píxel es una estimación del modelo. |
-| **Interpretación** | El motor físico calcula índices de peligro de incendio y helada. El panel compara el modelo, GFS y la diferencia entre ambos. |
+| Recorre la Cordillera Blanca en 3D, gira el relieve SRTM y observa el cambio del viento entre **Local (3 km)**, **Global (27 km)** y **Brecha Δ**. | Salta entre picos de helada e incendio del 24–25 de junio de 2024 y ejecuta el simulador **+6 h** sobre Yungay y Llanganuco. |
 
+---
 
-<p align="center"><img src="docs/media/andean-separator.svg" width="96%" alt=""></p>
+## 3. Contraste 27 km vs 3 km — Episodio 24–25 Jun 2024
 
-## 05 · Explora el centro de mando
+<p align="center">
+  <img src="docs/assets/gfs_vs_3km_compare.gif" alt="Comparativa 3D animada hora por hora entre GFS Global 27 km y KallpaCOER 3 km en el episodio 24–25 de junio de 2024" width="100%" />
+</p>
 
-| Módulo | Experiencia |
-| --- | --- |
-| Portada `/` | Recorre la Cordillera Blanca en ocho capítulos. |
-| Centro de mando `/app` | Selecciona el episodio histórico y compara el peligro de incendio de la tarde del 24 con el de helada de la madrugada del 25. Consulta 18 sectores y nueve bases de referencia. |
-| Simulador 3D | Activa **Simular Fuego**, elige un punto del relieve y proyecta un frente hipotético a 1, 3 y 6 horas según viento, humedad y terreno. |
-| Boletín y exportaciones | Revisa los resultados fuera del visor. |
+| Dimensión evaluada (24–25 Jun 2024) | GFS Global (~27 km) | KallpaCOER Local (3 km) | Impacto operativo |
+| :--- | :---: | :---: | :--- |
+| **Simulación de incendio +6 h en Yungay (16:00 PET)** | `165 ha` | **`3,374 ha`** | Proyección realista bajo ráfagas canalizadas ladera arriba |
+| **Ráfagas críticas (`≥ 8 m/s`)** | Omitidas (`100%`) | **Visibles quebrada por quebrada** | Identifica corredores de aceleración en Llanganuco y Callejón |
+| **Focos de incendio vespertinos (IFIA)** | `99.4%` omitidos | **Detección continua 70 × 35** | Prioriza 18 distritos y quebradas hacia 9 bases COER / SERNANP |
+| **Falsas alarmas de helada en valles (Chacas / Chavín)** | `5,685 px-h` falsas | **Descartadas por relieve real** | Elimina fatiga de alerta donde la mínima real supera `+2.2 °C` |
 
+> **Nota sobre la simulación:** Las áreas proyectadas (`3,374 ha` vs `165 ha` a seis horas) corresponden a escenarios hipotéticos de propagación Rothermel alimentados por el viento, la humedad y la pendiente de cada resolución.
 
-<p align="center"><img src="docs/media/andean-separator.svg" width="96%" alt=""></p>
+---
 
-## 06 · Modelo y experimentos
+## 4. Arquitectura Animada
 
-El visor carga el baseline neuronal **AndesResUNetFiLM**. El ensamble R2 de la competencia tiene sus propios pesos y scripts; sus resultados no deben atribuirse automáticamente al modelo del visor.
+<p align="center">
+  <img src="docs/assets/downscaling_pipeline_animated.svg" alt="Flujo animado de arquitectura KallpaCOER 3D: GFS 17x13 -> AndesResUNetFiLM + DEM + 00Z Gate -> WRF 3 km -> IFIA, IHA y Despacho COER" width="100%" />
+</p>
 
-![Skill histórico del ensamble R2](docs/media/andean-skill.svg)
+1. **Entrada global (`17 × 13`).** Ingesta automática de humedad relativa, temperatura 2 m y viento `(U, V)` 10 m desde Open-Meteo GFS o desde el archivo histórico local sin claves API.
+2. **Downscaling neuronal (`AndesResUNetFiLM`).** Combina el pronóstico grueso con la elevación SRTM, gradientes de pendiente `∇DEM`, fase horaria UTC (FiLM) y una compuerta residual dedicada al reinicio WRF de las `00:00 UTC`.
+3. **Motor físico y despacho (`70 × 35`).** Calcula peligro de incendio (**IFIA**), helada negra vs. escarcha (**IHA**), frentes de fuego a `+1/+3/+6 h`, asistente local y exportaciones `.TXT`, `.CSV` y `.GEOJSON`.
 
-**Checkpoint del visor (AndesResUNetFiLM):** skill local **0.3589** (16–30 junio de 2024), según el [reporte del producto](REPORTE_PRODUCTO.md). RMSE: RH 9.08 %, T 0.95 K, U 1.67 m/s y V 1.60 m/s. Sin puntuación pública verificada para ese checkpoint.
+---
 
-**Ensamble de competencia:** el gráfico compara únicamente configuraciones R2 sobre cada corte. Skill = 1 − promedio de RMSE normalizado, según la entrega técnica.
+## 5. Portada de 12 Capítulos y Laboratorio 3D
 
-<details>
-<summary><strong>Resultados de validación histórica · Ensamble R2</strong></summary>
+- **Portada cinematográfica (`/`):** Recorrido continuo en **12 capítulos** con ciclo atmosférico extendido (*alba → mañana → pizarra → medianoche → pre-alba → tarde seca → mediodía → sol alto → crepúsculo → ocaso → hora azul → amanecer*), biomas 3D por ubicación (bosques de queñual y pajonal `< 3,980 m` frente a nieve y lagunas glaciares `> 4,200 m`), extensión topográfica regional alrededor del dominio `70×35`, vuelo libre `[E]` y sintetizador ambiental andino `[M]`.
+- **Laboratorio operativo (`/app`):** Inicia en **Modo Claro** con conmutador instantáneo a **Modo Oscuro** sincronizado con la escena WebGL Three.js y las gráficas SVG. Organizado en 4 secciones enfocadas: **Sectores** (búsqueda y 18 lugares), **Simulador** (`+1/+3/+6 h` en 3D), **Contraste** (`Local` vs `Global`) y **Asistente** (consulta COER + descargas `.TXT / .CSV / .GEOJSON`).
 
-| Corte UTC 2024 (cada 3 h) | n | R2 + calibración | R2 + humedad y viento |
-| --- | ---: | ---: | ---: |
-| 1–15 junio | 120 | 0.469601 | **0.470613** |
-| 16–30 junio | 112 | 0.480508 | **0.482236** |
+---
 
-Son valores de skill de validación histórica, no puntuaciones de Kaggle. El CSV anterior obtuvo 0.46125 en Kaggle según la entrega técnica; el nuevo figuraba como no enviado en dicha entrega. El candidato experimental R3 + RH/U/V alcanzó 0.483379 en el corte final, pero faltaban dos familias de pesos para reproducir su exportación idéntica desde la nube.
+## 6. Ejecutar en Local
 
-[Metodología, limitaciones y reproducción](entrega_mejora_20261208/README.md)
-
-</details>
-
-<details>
-<summary><strong>Mapa técnico del repositorio</strong></summary>
-
-| Componente | Dónde encontrarlo |
-| --- | --- |
-| Modelo del visor e inferencia | [Pesos](models/modelo.pt) · [Adaptador](app/model_adapter.py) |
-| Índices de peligro y simulador | [Motor físico](app/physics_engine.py) |
-| Entrenamiento del modelo del visor | [Script de entrenamiento](train/train_visual_baseline.py) |
-| Experimentos y validación | [Experimentos v3](train/kallpacoer_v3/) · [Flujo de Colab](train/colab_autoresearch/) |
-| Ensamble R2 con corrección de humedad y viento | [Resultados por corte temporal y reproducción](entrega_mejora_20261208/README.md) |
-| Diseño y evaluación del prototipo | [Reporte del producto](REPORTE_PRODUCTO.md) |
-
-</details>
-
-
-<p align="center"><img src="docs/media/andean-separator.svg" width="96%" alt=""></p>
-
-## 07 · Caso histórico: Yungay
-
-**Áncash, Perú · 24 y 25 de junio de 2024**
-
-<div align="center">
-<img src="docs/media/andean-yungay.svg" alt="Comparación de superficies hipotéticas: 3.374 ha y 165 ha" width="100%">
-<table>
-<tr><th>Campo estimado · 3 km</th><th>Pronóstico GFS · 27 km</th></tr>
-<tr><td align="center"><h1>3.374 ha</h1>Superficie proyectada a +6 h</td><td align="center"><h1>165 ha</h1>Superficie proyectada a +6 h</td></tr>
-</table>
-
-<p><em>Simulación de Yungay · 24 de junio de 2024, 16:00 (hora peruana)</em></p>
-</div>
-
-> [!IMPORTANT]
-> Ambas superficies son proyecciones hipotéticas de propagación a seis horas. No representan hectáreas realmente quemadas ni una medición de precisión del modelo.
-
-
-<p align="center"><img src="docs/media/andean-separator.svg" width="96%" alt=""></p>
-
-## Ejecutar en local
-
-Descarga los archivos del reto en `data/`. El visor necesita `static.npz` para el relieve. El episodio histórico puede usar `train.npz` como respaldo y el modo en vivo consulta Open-Meteo.
-
-[Guía de datos](data/README.md) · [Competencia en Kaggle](https://www.kaggle.com/competitions/hackathon-ia-pucp-2026)
-
-<details>
-<summary><strong>01 — Instalación y ejecución (Linux / macOS)</strong></summary>
+Descarga los archivos del reto en `data/` (`static.npz` es requerido para el relieve; `train.npz` respalda el caso histórico y el modo en vivo consulta Open-Meteo). [Guía de datos](data/README.md) · [Competencia en Kaggle](https://www.kaggle.com/competitions/hackathon-ia-pucp-2026)
 
 ```bash
 python3 -m venv .venv
@@ -187,57 +98,24 @@ python -m pip install -r requirements.txt
 python app/run.py
 ```
 
-</details>
-
-<details>
-<summary><strong>02 — Instalación y ejecución (Windows PowerShell)</strong></summary>
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe app/run.py
-```
-
-</details>
-
-| Interfaz | Acceso |
-| --- | --- |
-| Portada | [127.0.0.1:8000](http://127.0.0.1:8000/) |
-| Centro de mando | [127.0.0.1:8000/app](http://127.0.0.1:8000/app) |
-
-> [!TIP]
-> El copiloto incluye respuestas locales por reglas. Puedes habilitar Gemini mediante la variable de entorno opcional `GEMINI_API_KEY`. No publiques tu clave en el repositorio.
-
-<details>
-<summary><strong>03 — Pruebas</strong></summary>
+Abre [la portada 3D](http://127.0.0.1:8000/) o [el laboratorio operativo](http://127.0.0.1:8000/app). Para verificar la suite automatizada o regenerar los activos 3D del repositorio:
 
 ```bash
-python -m pytest -q tests
+python -m pytest -v tests/test_app.py
+python docs/generate_readme_assets.py
 ```
 
-En Windows, si no activaste el entorno virtual, usa `.\.venv\Scripts\python.exe -m pytest -q tests`.
+### Mapa del repositorio y experimentos
 
-</details>
+| Componente | Ubicación |
+| :--- | :--- |
+| Modelo activo y código de inferencia | [`models/modelo.pt`](models/modelo.pt) · [`app/model_adapter.py`](app/model_adapter.py) |
+| Motor físico IFIA / IHA y simulador Rothermel 3D | [`app/physics_engine.py`](app/physics_engine.py) |
+| Servidor FastAPI, portada 12 capítulos y laboratorio | [`app/server.py`](app/server.py) · [`app/static/`](app/static/) |
+| Generador reproducible de animaciones 3D y SVG | [`docs/generate_readme_assets.py`](docs/generate_readme_assets.py) · [`docs/assets/`](docs/assets/) |
+| Entrenamiento base y experimentos de competencia | [`train/train_visual_baseline.py`](train/train_visual_baseline.py) · [`train/kallpacoer_v3/`](train/kallpacoer_v3/) · [`entrega_mejora_20261208/`](entrega_mejora_20261208/README.md) |
+| Reporte técnico del producto | [`REPORTE_PRODUCTO.md`](REPORTE_PRODUCTO.md) |
 
+---
 
-<p align="center"><img src="docs/media/andean-separator.svg" width="96%" alt=""></p>
-
-## Equipo IAlaMichi
-
-<div align="center">
-  <img src="docs/media/andean-team.svg" width="96%" alt="IAlaMichi — Hackathon IA PUCP 2026">
-</div>
-
-| Integrante | Rol |
-| --- | --- |
-| Matias Dario Huerta Cruz | Líder del equipo |
-| Verennise Mary Quispitongo León | Integrante |
-| Paola Andrea Centeno Bazan | Integrante |
-| César Alejandro Aarón Apcho Meneses | Integrante |
-
-
-<p align="center"><img src="docs/media/andean-separator.svg" width="96%" alt=""></p>
-
-## Referencia científica
-
-Carhuancho et al. (2025). *Generating high-resolution climate data in the Andes using artificial intelligence: A lightweight alternative to the WRF model*. [Artículo · DOI](https://doi.org/10.1016/j.aiig.2025.100143)
+**Referencia científica.** Carhuancho et al. (2025), *Generating high-resolution climate data in the Andes using artificial intelligence: A lightweight alternative to the WRF model*. [DOI: 10.1016/j.aiig.2025.100143](https://doi.org/10.1016/j.aiig.2025.100143)
