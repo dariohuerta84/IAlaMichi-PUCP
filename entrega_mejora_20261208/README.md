@@ -45,3 +45,19 @@ Reconstrucción de validación, desde los pesos originales:
 - **Control de versiones:** validacion/verificacion_csv.json registra los hashes del CSV anterior y nuevo. SHA256SUMS registra el contenido técnico. No hay contraseñas ni credenciales.
 
 Métrica: skill = 1 − promedio(RMSE / [25.360, 2.0652, 2.6776, 2.0876]). Un valor más alto indica menor error normalizado.
+
+## Regional15 V5
+
+V5 obtuvo **0.495734** en validación local con la métrica indicada arriba. Los tres correctores residuales (V, U, RH) se entrenaron en una Tesla T4 con semilla 912 y corte al 1 de junio de 2024. V5 conserva la temperatura de la referencia. La configuración versionada registra los hashes de los pesos, las referencias y el CSV verificado. Los pesos históricos de R2 y el modelo del aplicativo siguen en sus rutas originales.
+
+Para reconstruir el envío exacto desde la raíz del repositorio, use los datasets oficiales en Dataset y los artefactos del archivo de experimentos del equipo: el CSV V4 (v4-export/submission.csv) y el archivo de deltas de inferencia V5 (v5/test-details.npz).
+
+    python train/kallpacoer_v3/regional15_v5.py --config train/kallpacoer_v3/regional15_v5.json --data Dataset --base V4.csv --details test-details.npz --device cpu --output V5.csv
+
+La salida debe tener 646800 filas y SHA-256 174de42165ac3fee311fca3acda5807579a7c6c3d80c69175b219e05760d12ca. Para ejecutar los checkpoints en una T4, sustituya --details test-details.npz --device cpu por --weights entrega_mejora_20261208/pesos --device cuda. Los últimos decimales pueden variar entre dispositivos. También se admite el CSV Ridge archivado con --base-stage ridge. El script verifica el SHA-256 del CSV base sea cual sea la etapa elegida.
+
+Para entrenar un corrector en Colab T4, indique un directorio nuevo por ejecución y repita con --channel u o --channel v según corresponda.
+
+    python train/kallpacoer_v3/train_regional15_v5.py --data Dataset --output resultados/v5-rh --channel rh
+
+Los CSV, los NPZ y los checkpoints de reanudación se conservan fuera del repositorio. V5 es una receta de envío por lotes basada en Regional15. El dashboard sigue utilizando el adaptador y el modelo de producción existentes.

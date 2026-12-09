@@ -28,3 +28,9 @@ hackathon-ia-pucp-2026.zip
 
 # ZIP original representado por partes verificables en docs/packages/
 /KallpaCOER_R2_Humedad_Viento_Equipo_Tecnico.zip
+
+# Regional15 experiment outputs
+/Resultados/
+/resultados/
+/.runtime/
+resume.pt
