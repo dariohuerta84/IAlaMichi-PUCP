@@ -61,3 +61,5 @@ Para entrenar un corrector en Colab T4, indique un directorio nuevo por ejecuci�
     python train/kallpacoer_v3/train_regional15_v5.py --data Dataset --output resultados/v5-rh --channel rh
 
 Los CSV, los NPZ y los checkpoints de reanudación se conservan fuera del repositorio. V5 es una receta de envío por lotes basada en Regional15. El dashboard sigue utilizando el adaptador y el modelo de producción existentes.
+
+En el experimento V8 se entrenó el corrector RH durante ocho épocas en una T4, inicializado desde V5, con tasa de aprendizaje 0.00025 y peso 1.5 para celdas a partir de 3000 m. En evaluación CPU, el score del bloque final pasó de 0.495734 a 0.495757. El intervalo pareado por día cruzó cero y el bloque del 11 al 15 de junio retrocedió. V5 conserva la condición de versión estable. El informe regional15_v8_evaluation.json registra los tres bloques con los RMSE oficiales.
