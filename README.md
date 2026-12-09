@@ -1,5 +1,7 @@
 <div align="center">
-  <img src="docs/media/andean-hero.svg" width="100%" alt="KallpaCOER 3D · relieve topográfico ilustrativo y radar animado">
+  <h1>KallpaCOER 3D</h1>
+  <a href="docs/media/kallpa-cinematic.mp4"><img src="docs/media/kallpa-cinematic.gif" width="100%" alt="Secuencia cinematográfica: GFS 27 km, radar, downscaling a 3 km e incendios y heladas"></a>
+  <p><sub>Visualización conceptual, no cartografía ni datos meteorológicos observados. <a href="docs/media/andean-hero.svg">Portada SVG anterior</a> · <a href="docs/media/kallpa-cinematic.mp4">Versión MP4</a></sub></p>
   <h3>Inteligencia artificial para comprender el clima de los Andes</h3>
   <p>Centro de mando climático de Áncash · Del pronóstico global al territorio local</p>
   <p>
